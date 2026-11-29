@@ -3,7 +3,8 @@ import {exerciseVideos} from './videos.js';
 import {exerciseIllustrations} from './illustrations.js?v=21';
 import {kettlebellAlternatives,kettlebellMedia,kettlebellVideos} from './kettlebells.js';
 import {calendarTimes,makeCalendar,schedule,startOptions} from './schedule.js?v=9';
-import {beginTimer,coreFinisher,coreMoves,coreRounds,coreSeconds,formatClock,intervals,pauseTimer,plans,restSeconds,resumeTimer,sessionDate,updateTimer,weekAt} from './workout.js?v=21';
+import {beginTimer,coreFinisher,coreMoves,coreRounds,coreSeconds,formatClock,intervals,pauseTimer,plans,restSeconds,resumeTimer,sessionDate,updateTimer,weekAt} from './workout.js?v=22';
+import {supersetExercises,supersetIntervals,supersetMoves,supersetRest,supersetRoundRest,supersetRounds,supersetSeconds,supersetTrack,supersetWork} from './superset.js?v=22';
 
 const el=id=>document.getElementById(id);
 const overview=el('overview'), session=el('session');
@@ -32,7 +33,20 @@ const defaultTimerTrack=timerAudio.getAttribute('src');
 const offlineTimerTrack=timerAudio.getAttribute('data-offline-src');
 let personalTrackUrl=null;
 let audioRequest=0;
-const phaseStarts=intervals.map((_,index)=>intervals.slice(0,index).reduce((sum,phase)=>sum+phase.seconds,0));
+function timerProfile(phases,rounds){
+  let seconds=0;
+  const starts=phases.map(phase=>{
+    const start=seconds;
+    seconds+=phase.seconds;
+    return start;
+  });
+  return {phases,rounds,starts};
+}
+const coreTimer=timerProfile(intervals,coreRounds);
+const kettlebellTimer=timerProfile(supersetIntervals,supersetRounds);
+const isSuperset=()=>active?.key==='superset';
+const activeTimerProfile=()=>isSuperset()?kettlebellTimer:coreTimer;
+const exerciseFor=id=>supersetExercises[id]||exercises[id];
 let wakeLock=null;
 let wakeRequest=null;
 let currentDate=sessionDate(new Date());
@@ -198,6 +212,7 @@ kettlebellPlayer.addEventListener('error',()=>{
 });
 
 function persist(){
+  if(isSuperset())return;
   pageProgress=!active||active.finished?null:{...active,exerciseId:plans[active.key][active.index].id};
   if(!pageProgress||pageProgress.exerciseId==='core'){
     save(storeKey,null);
@@ -208,7 +223,8 @@ function persist(){
 }
 
 function timerAudioPosition(timer,now){
-  return phaseStarts[timer.phase]+intervals[timer.phase].seconds-Math.max(0,timer.until-now)/1000;
+  const {phases,starts}=activeTimerProfile();
+  return starts[timer.phase]+phases[timer.phase].seconds-Math.max(0,timer.until-now)/1000;
 }
 
 function stopTimerAudio(){
@@ -218,14 +234,19 @@ function stopTimerAudio(){
 }
 
 function preferredTimerTrack(){
+  if(isSuperset())return supersetTrack;
   return personalTrackUrl||(navigator.onLine===false?offlineTimerTrack:defaultTimerTrack);
+}
+
+function selectTimerTrack(){
+  const track=preferredTimerTrack();
+  if(timerAudio.getAttribute('src')!==track)timerAudio.setAttribute('src',track);
 }
 
 function startTimerAudio(timer,now){
   const request=++audioRequest;
   el('timer-audio-status').hidden=true;
-  const track=preferredTimerTrack();
-  if(timerAudio.getAttribute('src')!==track)timerAudio.setAttribute('src',track);
+  selectTimerTrack();
   timerAudio.currentTime=timerAudioPosition(timer,now);
   // Safari must receive play() directly in the start or resume button handler.
   void timerAudio.play().catch(error=>{
@@ -348,7 +369,7 @@ function releaseScreen(){
   void lock.release().catch(()=>{});
 }
 function showExercise(id){
-  const next=exercises[id]||null;
+  const next=exerciseFor(id)||null;
   el('exercise-content').hidden=!next;
   if(next===currentExercise)return;
   currentExercise=next;
@@ -365,7 +386,7 @@ function showExercise(id){
   text('avoid',next.avoid);
   const clip=exerciseVideos[id];
   const hasFile=Boolean(clip?.file);
-  const drawing=exerciseIllustrations[id];
+  const drawing=next.drawing||exerciseIllustrations[id];
   exerciseFigure.hidden=!drawing || hasFile;
   if(!exerciseFigure.hidden){
     illustration.src=drawing.file;
@@ -390,28 +411,44 @@ function showExercise(id){
 function renderTimer(now){
   const timer=active.timer;
   const complete=timer?.mode==='complete';
-  const phase=intervals[timer?.phase??0];
+  const {phases,rounds}=activeTimerProfile();
+  const phase=phases[timer?.phase??0];
+  const move=phase?exerciseFor(phase.id):null;
   const rest=phase?.kind==='rest';
   const remaining=!timer?phase.seconds*1000:timer.mode==='running'?timer.until-now:timer.remaining;
   el('timer').dataset.mode=rest?'rest':'work';
-  let status=phase?.round?'Круг '+phase.round+' из '+coreRounds+' · ':'Финал · ';
-  if(complete)status='Два круга и планка выполнены';
+  let status=phase?.round?'Круг '+phase.round+' из '+rounds+' · ':'Финал · ';
+  if(complete)status=isSuperset()?'Оба круга выполнены':'Два круга и планка выполнены';
   else if(!timer)status+= 'Готов к старту';
+  else if(phase.betweenRounds)status='Отдых между кругами'+(timer.mode==='paused'?' · пауза':'');
   else status+= (rest?'Отдых':'Работа')+(timer.mode==='paused'?' · пауза':'');
   text('timer-status',status);
   text('timer-clock',complete?'0:00':formatClock(remaining));
-  text('timer-next',rest?'Дальше · '+exercises[phase.id].title:'');
+  text('timer-next',rest?'Дальше · '+move.title:'');
   el('timer-toggle').hidden=Boolean(complete);
   const duration=(phase?.seconds??1)*1000;
   el('timer-progress').max=duration;
   el('timer-progress').value=complete?duration:Math.min(duration,Math.max(0,duration-remaining));
   text('timer-toggle',!timer?'Запустить таймер':timer.mode==='paused'?'Продолжить таймер':'Пауза');
-  text('exercise-title',rest?'Отдых':complete?'Пресс выполнен':exercises[phase.id].title);
+  if(isSuperset()){
+    text('position',complete?'Суперсет с гирей':'Упражнение '+(phase.index+1)+' из '+supersetMoves.length);
+    text('gear',move?.gear||'');
+    text('dose',complete?'':supersetWork+' сек. на упражнение');
+  }
+  text('exercise-title',rest?'Отдых':complete?(isSuperset()?'Суперсет завершён':'Пресс выполнен'):move.title);
   showExercise(complete?null:phase.id);
   el('next').hidden=!complete;
 }
 
 function renderSession(focus=false){
+  if(isSuperset()){
+    el('timer').hidden=false;
+    el('timer').setAttribute('aria-label','Таймер суперсета с гирей');
+    text('next','Вернуться к плану');
+    renderTimer(Date.now());
+    if(focus){el('exercise-title').focus({preventScroll:true});resetScroll();}
+    return;
+  }
   const entries=plans[active.key];
   const item=entries[active.index];
   const done=active.finished;
@@ -420,6 +457,7 @@ function renderSession(focus=false){
   text('gear',done?'':gearFor(item));
   text('dose',done?'':doseFor(item));
   el('timer').hidden=!core;
+  el('timer').setAttribute('aria-label','Таймер пресса');
   if(core){
     renderTimer(Date.now());
   }else{
@@ -438,7 +476,7 @@ function renderSession(focus=false){
 function tick(){
   if(session.hidden||active?.timer?.mode!=='running')return;
   const now=Date.now();
-  const changed=updateTimer(active.timer,now);
+  const changed=updateTimer(active.timer,now,activeTimerProfile().phases);
   if(changed!==active.timer){
     active.timer=changed;
     if(changed.mode==='complete')releaseScreen();
@@ -448,8 +486,9 @@ function tick(){
 }
 
 function overviewScreen(){
+  const wasSuperset=isSuperset();
   if(active?.timer?.mode==='running'){
-    active.timer=pauseTimer(active.timer,Date.now());
+    active.timer=pauseTimer(active.timer,Date.now(),activeTimerProfile().phases);
     persist();
   }
   releaseScreen();
@@ -459,6 +498,11 @@ function overviewScreen(){
   overview.hidden=false;
   active=null;
   renderOverview();
+  if(wasSuperset){
+    selectTimerTrack();
+    el('superset-open').focus();
+    return;
+  }
   el('day-title').setAttribute('tabindex','-1');
   el('day-title').focus({preventScroll:true});
   resetScroll();
@@ -481,6 +525,10 @@ el('reset-workout').addEventListener('click',()=>{
 });
 el('back').addEventListener('click',overviewScreen);
 el('next').addEventListener('click',()=>{
+  if(isSuperset()){
+    if(active.timer?.mode==='complete')overviewScreen();
+    return;
+  }
   if(active.finished){overviewScreen();return;}
   if(plans[active.key][active.index].id==='core'&&active.timer?.mode!=='complete')return;
   if(active.index===plans[active.key].length-1) active.finished=true;
@@ -490,10 +538,11 @@ el('next').addEventListener('click',()=>{
 });
 el('timer-toggle').addEventListener('click',()=>{
   const now=Date.now();
+  const {phases}=activeTimerProfile();
   const first=!active.timer;
-  if(first)active.timer=beginTimer(now);
+  if(first)active.timer=beginTimer(now,phases);
   else if(active.timer.mode==='paused')active.timer=resumeTimer(active.timer,now);
-  else active.timer=pauseTimer(active.timer,now);
+  else active.timer=pauseTimer(active.timer,now,phases);
   if(active.timer.mode==='running'){
     startTimerAudio(active.timer,now);
     keepScreenOn();
@@ -503,6 +552,17 @@ el('timer-toggle').addEventListener('click',()=>{
   }
   persist();
   renderTimer(now);
+});
+
+text('superset-summary',supersetMoves.length+' упражнений · '+supersetRounds+' круга · '+formatClock(supersetSeconds*1000)+
+  ' · '+supersetWork+' сек. работа / '+supersetRest+' сек. отдых · '+supersetRoundRest/60+' мин. между кругами');
+el('superset-list').replaceChildren(...supersetMoves.map(move=>make('li','',move.title)));
+el('superset-open').addEventListener('click',()=>{
+  active={key:'superset',timer:null};
+  selectTimerTrack();
+  overview.hidden=true;
+  session.hidden=false;
+  renderSession(true);
 });
 
 el('calendar-start').value=startOptions.includes(read(settingsKey))?read(settingsKey):calendarTimes.workoutStart;
@@ -536,6 +596,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('pageshow',event=>{
   if(!event.persisted)return;
+  if(isSuperset()){overviewScreen();return;}
   if(pageProgress?.exerciseId!=='core')return;
   pageProgress=null;
   if(active)active.timer=null;

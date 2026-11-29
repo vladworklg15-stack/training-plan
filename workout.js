@@ -61,23 +61,23 @@ export function sessionDate(date){
   return [date.getFullYear(),date.getMonth()+1,date.getDate()].join('-');
 }
 
-export function beginTimer(now){
-  return {mode:'running',phase:0,until:now+intervals[0].seconds*1000,remaining:null};
+export function beginTimer(now,timeline=intervals){
+  return {mode:'running',phase:0,until:now+timeline[0].seconds*1000,remaining:null};
 }
 
-export function updateTimer(timer,now){
+export function updateTimer(timer,now,timeline=intervals){
   if(timer?.mode!=='running' || now<timer.until) return timer;
   let {phase,until}=timer;
   while(now>=until){
     phase++;
-    if(phase>=intervals.length) return {mode:'complete',phase,until:null,remaining:0};
-    until+=intervals[phase].seconds*1000;
+    if(phase>=timeline.length) return {mode:'complete',phase,until:null,remaining:0};
+    until+=timeline[phase].seconds*1000;
   }
   return {...timer,phase,until};
 }
 
-export function pauseTimer(timer,now){
-  const current=updateTimer(timer,now);
+export function pauseTimer(timer,now,timeline=intervals){
+  const current=updateTimer(timer,now,timeline);
   if(current?.mode!=='running') return current;
   return {...current,mode:'paused',remaining:current.until-now,until:null};
 }
