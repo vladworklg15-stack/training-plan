@@ -1,16 +1,12 @@
-import {exerciseVideos} from './videos.js';
-import {exerciseIllustrations} from './illustrations.js?v=21';
-import {supersetMoves} from './superset.js?v=22';
+import {exerciseIllustrations} from './illustrations.js?v=24';
+import {supersetMoves} from './superset.js?v=24';
 
-const name='training-week-v23';
+const name='training-week-v24';
 const scope=self.registration.scope;
 const absolute=path=>new URL(path,scope).href;
-const shell=['./index.html','./app.js?v=23','./videos.js','./illustrations.js?v=21','./kettlebells.js','./exercises.js?v=21','./schedule.js?v=9','./workout.js?v=22','./superset.js?v=22','./style.css?v=23','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const shell=['./index.html','./app.js?v=24','./videos.js?v=24','./illustrations.js?v=24','./kettlebells.js','./exercises.js?v=21','./schedule.js?v=9','./workout.js?v=22','./superset.js?v=24','./style.css?v=23','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const assets=new Set(shell.map(absolute));
-const media=new Set([
-  ...Object.values(exerciseVideos).filter(clip=>clip.file).map(clip=>clip.file),
-  './timer-core-sport-plank.m4a'
-].map(absolute));
+const media=new Set([absolute('./timer-core-sport-plank.m4a')]);
 const illustrations=new Set([
   ...Object.values(exerciseIllustrations),
   ...supersetMoves.map(move=>move.drawing)

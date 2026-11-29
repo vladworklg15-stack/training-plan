@@ -1,4 +1,19 @@
 export const exerciseIllustrations = {
+  "goblet": {
+    "file": "./technique-goblet-squat.jpg",
+    "alt": "Присед с гирей у груди. Гиря остаётся у груди, а обе стопы прижаты к полу.",
+    "phases": true
+  },
+  "curl": {
+    "file": "./technique-alternating-curl.jpg",
+    "alt": "Поднимай одну гантель, поворачивая ладонь вверх. Вторая рука остаётся опущенной.",
+    "phases": true
+  },
+  "hammer": {
+    "file": "./technique-hammer-curl.jpg",
+    "alt": "Сгибание рук с гантелями нейтральным хватом. Ладони смотрят друг на друга, локти остаются у корпуса.",
+    "phases": true
+  },
   "crunch": {
     "file": "./media/technique-crunch.jpg",
     "alt": "Слева лопатки опущены на коврик, справа приподняты. Пальцы за головой, стопы и поясница остаются на коврике.",

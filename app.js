@@ -1,18 +1,17 @@
 import {exercises,muscles} from './exercises.js?v=21';
-import {exerciseVideos} from './videos.js';
-import {exerciseIllustrations} from './illustrations.js?v=21';
+import {exerciseReferences} from './videos.js?v=24';
+import {exerciseIllustrations} from './illustrations.js?v=24';
 import {kettlebellAlternatives,kettlebellMedia,kettlebellVideos} from './kettlebells.js';
 import {calendarTimes,makeCalendar,schedule,startOptions} from './schedule.js?v=9';
 import {beginTimer,coreFinisher,coreMoves,coreRounds,coreSeconds,formatClock,intervals,pauseTimer,plans,restSeconds,resumeTimer,sessionDate,updateTimer,weekAt} from './workout.js?v=22';
-import {supersetExercises,supersetIntervals,supersetMoves,supersetRest,supersetRoundRest,supersetRounds,supersetSeconds,supersetTrack,supersetWork} from './superset.js?v=22';
+import {supersetExercises,supersetIntervals,supersetMoves,supersetRest,supersetRoundRest,supersetRounds,supersetSeconds,supersetTrack,supersetWork} from './superset.js?v=24';
 
 const el=id=>document.getElementById(id);
 const overview=el('overview'), session=el('session');
-const video=el('exercise-video'), videoSource=el('video-source');
+const exerciseSource=el('video-source');
 const exerciseFigure=el('exercise-figure'), illustration=el('exercise-illustration');
 const kettlebellLibrary=el('kettlebell-library'), kettlebellPlayer=el('kettlebell-video');
 const dateFormat=new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long'});
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const storeKey='training-week-in-progress-v1';
 const settingsKey='training-week-calendar-start';
 const addedExercisePositions={wed:1,thu:0,fri:7};
@@ -374,38 +373,26 @@ function showExercise(id){
   el('exercise-content').hidden=!next;
   if(next===currentExercise)return;
   currentExercise=next;
-  video.pause();
-  if(video.hasAttribute('src')){
-    video.removeAttribute('src');
-    video.load();
-  }
   exerciseFigure.hidden=true;
   illustration.removeAttribute('src');
   if(!next)return;
   text('muscles',[...new Set([...next.primary,...next.secondary])].map(key=>muscles[key]).join(', '));
   text('tip',next.tip);
   text('avoid',next.avoid);
-  const clip=exerciseVideos[id];
-  const hasFile=Boolean(clip?.file);
+  const reference=exerciseReferences[id];
   const drawing=next.drawing||exerciseIllustrations[id];
-  exerciseFigure.hidden=!drawing || hasFile;
+  exerciseFigure.hidden=!drawing;
   if(!exerciseFigure.hidden){
     illustration.src=drawing.file;
     illustration.alt=drawing.alt;
     el('exercise-phases').hidden=!drawing.phases;
   }
-  video.hidden=!hasFile;
-  videoSource.hidden=!clip?.url;
-  text('video-status','Видео для этого упражнения ещё подбирается.');
-  el('video-status').hidden=hasFile || Boolean(clip?.url) || !exerciseFigure.hidden;
-  if(clip?.url){
-    videoSource.href=clip.url;
-    text('video-source',clip.credit);
-  }
-  if(hasFile){
-    video.src=clip.file;
-    video.setAttribute('aria-label','Видео техники · '+next.title);
-    if(!reduced.matches)void video.play().catch(()=>{});
+  exerciseSource.hidden=!reference;
+  text('video-status','Иллюстрация для этого упражнения ещё подбирается.');
+  el('video-status').hidden=Boolean(drawing||reference);
+  if(reference){
+    exerciseSource.href=reference.url;
+    text('video-source',reference.credit);
   }
 }
 
@@ -627,17 +614,10 @@ setInterval(tick,150);
 setInterval(updateDay,30000);
 selected=newDay();
 renderOverview();
-video.addEventListener('error',()=>{
-  if(!video.hasAttribute('src'))return;
-  video.hidden=true;
-  text('video-status','Видео не загрузилось. Можно открыть запись по ссылке ниже.');
-  el('video-status').hidden=false;
-});
-video.addEventListener('loadeddata',()=>{el('video-status').hidden=true;});
 illustration.addEventListener('error',()=>{
   if(!illustration.hasAttribute('src'))return;
   exerciseFigure.hidden=true;
-  if(videoSource.hidden){
+  if(exerciseSource.hidden){
     text('video-status','Иллюстрация не загрузилась.');
     el('video-status').hidden=false;
   }
