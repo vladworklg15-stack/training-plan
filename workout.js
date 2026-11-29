@@ -25,6 +25,7 @@ export const coreMoves = [
 ];
 export const coreRounds = 2;
 export const restSeconds = 12;
+export const coreFinisher = {id:'plank',seconds:120};
 export const intervals = [];
 for(let round=1;round<=coreRounds;round++){
   for(const [index,movement] of coreMoves.entries()){
@@ -36,6 +37,10 @@ for(let round=1;round<=coreRounds;round++){
     }
   }
 }
+intervals.push(
+  {id:coreFinisher.id,seconds:restSeconds,kind:'rest'},
+  {...coreFinisher,kind:'work'}
+);
 export const coreSeconds = intervals.reduce((sum,phase)=>sum+phase.seconds,0);
 export const formatClock = ms => {
   const seconds=Math.max(0,Math.ceil(ms/1000));

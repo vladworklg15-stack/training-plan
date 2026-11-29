@@ -1,9 +1,9 @@
-import {exercises,muscles} from './exercises.js?v=9';
+import {exercises,muscles} from './exercises.js?v=21';
 import {exerciseVideos} from './videos.js';
-import {exerciseIllustrations} from './illustrations.js?v=9';
+import {exerciseIllustrations} from './illustrations.js?v=21';
 import {kettlebellAlternatives,kettlebellMedia,kettlebellVideos} from './kettlebells.js';
 import {calendarTimes,makeCalendar,schedule,startOptions} from './schedule.js?v=9';
-import {beginTimer,coreMoves,coreRounds,coreSeconds,formatClock,intervals,pauseTimer,plans,restSeconds,resumeTimer,sessionDate,updateTimer,weekAt} from './workout.js?v=16';
+import {beginTimer,coreFinisher,coreMoves,coreRounds,coreSeconds,formatClock,intervals,pauseTimer,plans,restSeconds,resumeTimer,sessionDate,updateTimer,weekAt} from './workout.js?v=21';
 
 const el=id=>document.getElementById(id);
 const overview=el('overview'), session=el('session');
@@ -43,7 +43,7 @@ function resetScroll(){window.scrollTo(0,0);}
 function titleFor(item){return item.id==='core'?'Комплекс на пресс':item.title||exercises[item.id].title;}
 function gearFor(item){return item.id==='core'?'Коврик':item.gear||exercises[item.id].gear;}
 function doseFor(item){
-  if(item.id==='core') return coreRounds+' круга · '+formatClock(coreSeconds*1000);
+  if(item.id==='core') return coreRounds+' круга + планка · '+formatClock(coreSeconds*1000);
   if(item.target)return item.target;
   return item.sets+' × '+item.reps;
 }
@@ -111,7 +111,8 @@ function renderOverview(){
     if(item.id==='core'){
       const list=make('ol','core-list');
       for(const move of coreMoves)list.append(make('li','',exercises[move.id].title+' · '+move.seconds+' сек.'));
-      row.append(list,make('p','muted','Отдых между этапами · '+restSeconds+' сек.'));
+      row.append(list,make('p','plan-dose','После двух кругов · '+exercises[coreFinisher.id].title+' · '+formatClock(coreFinisher.seconds*1000)),
+        make('p','muted','Отдых между этапами · '+restSeconds+' сек.'));
     }
     return row;
   }));
@@ -247,7 +248,7 @@ function setupPersonalTrack(){
   const input=el('core-music-file');
   const remove=el('core-music-remove');
   const cacheName='training-personal-audio';
-  const entry='./personal-core-mix.m4a';
+  const entry='./personal-core-mix-'+coreSeconds+'.m4a';
   const status=message=>text('core-music-status',message);
   const open=()=>caches.open(cacheName);
   const setTrack=(blob,name)=>{
@@ -393,8 +394,8 @@ function renderTimer(now){
   const rest=phase?.kind==='rest';
   const remaining=!timer?phase.seconds*1000:timer.mode==='running'?timer.until-now:timer.remaining;
   el('timer').dataset.mode=rest?'rest':'work';
-  let status='Круг '+(phase?.round??coreRounds)+' из '+coreRounds+' · ';
-  if(complete)status='Оба круга выполнены';
+  let status=phase?.round?'Круг '+phase.round+' из '+coreRounds+' · ':'Финал · ';
+  if(complete)status='Два круга и планка выполнены';
   else if(!timer)status+= 'Готов к старту';
   else status+= (rest?'Отдых':'Работа')+(timer.mode==='paused'?' · пауза':'');
   text('timer-status',status);
