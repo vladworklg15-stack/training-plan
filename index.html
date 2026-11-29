@@ -9,8 +9,8 @@
   <title>План тренировок</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=13">
-  <script type="module" src="./app.js?v=22"></script>
+  <link rel="stylesheet" href="./style.css?v=23">
+  <script type="module" src="./app.js?v=23"></script>
 </head>
 <body>
   <header class="mast"><div class="frame brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>План тренировок</div></header>
@@ -100,6 +100,10 @@
           <div id="timer-clock" role="timer" aria-label="Оставшееся время">0:00</div>
           <progress id="timer-progress" aria-label="Прошло в текущем интервале"></progress>
           <p id="timer-next"></p>
+          <div id="timer-seek" class="timer-seek" role="group" aria-label="Перемотка текущего интервала" hidden>
+            <button class="outline" id="timer-back-five" type="button" aria-label="Назад на 5 секунд">−5 сек.</button>
+            <button class="outline" id="timer-forward-five" type="button" aria-label="Вперёд на 5 секунд">+5 сек.</button>
+          </div>
           <button class="timer-button" id="timer-toggle" type="button">Запустить таймер</button>
           <p id="timer-audio-status" role="status" hidden></p>
           <audio id="timer-audio" src="./press-mix-plank.m4a" data-offline-src="./timer-core-sport-plank.m4a" preload="metadata" hidden></audio>

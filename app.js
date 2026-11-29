@@ -224,7 +224,8 @@ function persist(){
 
 function timerAudioPosition(timer,now){
   const {phases,starts}=activeTimerProfile();
-  return starts[timer.phase]+phases[timer.phase].seconds-Math.max(0,timer.until-now)/1000;
+  const remaining=timer.mode==='paused'?timer.remaining:Math.max(0,timer.until-now);
+  return starts[timer.phase]+phases[timer.phase].seconds-remaining/1000;
 }
 
 function stopTimerAudio(){
@@ -425,6 +426,7 @@ function renderTimer(now){
   text('timer-status',status);
   text('timer-clock',complete?'0:00':formatClock(remaining));
   text('timer-next',rest?'Дальше · '+move.title:'');
+  el('timer-seek').hidden=!timer||complete;
   el('timer-toggle').hidden=Boolean(complete);
   const duration=(phase?.seconds??1)*1000;
   el('timer-progress').max=duration;
@@ -553,6 +555,25 @@ el('timer-toggle').addEventListener('click',()=>{
   persist();
   renderTimer(now);
 });
+
+function seekTimer(delta){
+  const timer=active?.timer;
+  if(timer?.mode!=='running'&&timer?.mode!=='paused')return;
+  const now=Date.now();
+  const duration=activeTimerProfile().phases[timer.phase].seconds*1000;
+  const running=timer.mode==='running';
+  const remaining=running?Math.max(0,timer.until-now):timer.remaining;
+  const next=delta<0?Math.min(duration,remaining-delta):Math.min(remaining,Math.max(1000,remaining-delta));
+  if(next===remaining)return;
+  if(running)timer.until=now+next;
+  else timer.remaining=next;
+  timerAudio.currentTime=timerAudioPosition(timer,now);
+  persist();
+  renderTimer(now);
+}
+
+el('timer-back-five').addEventListener('click',()=>seekTimer(-5000));
+el('timer-forward-five').addEventListener('click',()=>seekTimer(5000));
 
 text('superset-summary',supersetMoves.length+' упражнений · '+supersetRounds+' круга · '+formatClock(supersetSeconds*1000)+
   ' · '+supersetWork+' сек. работа / '+supersetRest+' сек. отдых · '+supersetRoundRest/60+' мин. между кругами');
