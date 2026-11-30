@@ -4,7 +4,7 @@ import {exerciseIllustrations} from './illustrations.js?v=24';
 import {kettlebellAlternatives,kettlebellMedia,kettlebellVideos} from './kettlebells.js';
 import {calendarTimes,makeCalendar,schedule,startOptions} from './schedule.js?v=9';
 import {beginTimer,coreFinisher,coreMoves,coreRounds,coreSeconds,formatClock,intervals,pauseTimer,plans,restSeconds,resumeTimer,sessionDate,updateTimer,weekAt} from './workout.js?v=22';
-import {supersetExercises,supersetIntervals,supersetMoves,supersetRest,supersetRoundRest,supersetRounds,supersetSeconds,supersetTrack,supersetWork} from './superset.js?v=24';
+import {supersetExercises,supersetIntervals,supersetMoves,supersetRest,supersetRoundRest,supersetRounds,supersetSeconds,supersetTrack,supersetWork} from './superset.js?v=25';
 
 const el=id=>document.getElementById(id);
 const overview=el('overview'), session=el('session');

@@ -1,10 +1,10 @@
 import {exerciseIllustrations} from './illustrations.js?v=24';
-import {supersetMoves} from './superset.js?v=24';
+import {supersetMoves} from './superset.js?v=25';
 
-const name='training-week-v24';
+const name='training-week-v25';
 const scope=self.registration.scope;
 const absolute=path=>new URL(path,scope).href;
-const shell=['./index.html','./app.js?v=24','./videos.js?v=24','./illustrations.js?v=24','./kettlebells.js','./exercises.js?v=21','./schedule.js?v=9','./workout.js?v=22','./superset.js?v=24','./style.css?v=23','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const shell=['./index.html','./app.js?v=25','./videos.js?v=24','./illustrations.js?v=24','./kettlebells.js','./exercises.js?v=21','./schedule.js?v=9','./workout.js?v=22','./superset.js?v=25','./style.css?v=23','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const assets=new Set(shell.map(absolute));
 const media=new Set([absolute('./timer-core-sport-plank.m4a')]);
 const illustrations=new Set([
