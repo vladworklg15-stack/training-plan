@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="stylesheet" href="./style.css?v=26">
-  <script type="module" src="./app.js?v=27"></script>
+  <script type="module" src="./app.js?v=28"></script>
 </head>
 <body>
   <header class="mast"><div class="frame brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>План тренировок</div></header>
@@ -56,6 +56,17 @@
         <details class="calendar">
           <summary>Список упражнений</summary>
           <ol id="standalone-core-list" class="core-list"></ol>
+        </details>
+      </section>
+      <section class="kettlebell-entry" aria-labelledby="titan-title">
+        <div>
+          <h2 id="titan-title">Титан-комплекс с гирей</h2>
+          <p id="titan-summary" class="muted"></p>
+        </div>
+        <button id="titan-open" class="primary" type="button">Открыть Титан-комплекс</button>
+        <details class="calendar">
+          <summary>Список упражнений</summary>
+          <ol id="titan-list" class="core-list"></ol>
         </details>
       </section>
       <details class="calendar" hidden>

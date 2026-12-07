@@ -5,6 +5,7 @@ import {kettlebellAlternatives,kettlebellMedia,kettlebellVideos} from './kettleb
 import {calendarTimes,makeCalendar,schedule,startOptions} from './schedule.js?v=27';
 import {beginTimer,coreMoves,coreRounds,coreSeconds,coreTrack,formatClock,intervals,pauseTimer,plans,restSeconds,resumeTimer,sessionDate,updateTimer,weekAt} from './workout.js?v=27';
 import {supersetExercises,supersetIntervals,supersetMoves,supersetRest,supersetRoundRest,supersetRounds,supersetSeconds,supersetTrack,supersetWork} from './superset.js?v=27';
+import {titanExercises,titanIntervals,titanMoves,titanRest,titanRounds,titanSeconds,titanTitle,titanTrack,titanWork} from './titan.js?v=28';
 
 const el=id=>document.getElementById(id);
 const overview=el('overview'), session=el('session');
@@ -50,11 +51,13 @@ function timerProfile(phases,rounds){
 }
 const coreTimer=timerProfile(intervals,coreRounds);
 const kettlebellTimer=timerProfile(supersetIntervals,supersetRounds);
+const titanTimer=timerProfile(titanIntervals,titanRounds);
 const isSuperset=()=>active?.key==='superset';
-const isStandalone=()=>isSuperset()||active?.key==='standalone-core';
+const isTitan=()=>active?.key==='titan';
+const isStandalone=()=>isSuperset()||isTitan()||active?.key==='standalone-core';
 const isCore=()=>active?.key==='standalone-core'||(!active?.finished&&plans[active?.key]?.[active.index]?.id==='core');
-const activeTimerProfile=()=>isSuperset()?kettlebellTimer:coreTimer;
-const exerciseFor=id=>supersetExercises[id]||exercises[id];
+const activeTimerProfile=()=>isSuperset()?kettlebellTimer:isTitan()?titanTimer:coreTimer;
+const exerciseFor=id=>(isTitan()?titanExercises[id]:null)||supersetExercises[id]||exercises[id];
 let wakeLock=null;
 let wakeRequest=null;
 let currentDate=sessionDate(new Date());
@@ -247,6 +250,7 @@ function stopTimerAudio(){
 
 function preferredTimerTrack(){
   if(isSuperset())return supersetTrack;
+  if(isTitan())return titanTrack;
   return personalTrackUrl||coreTrack;
 }
 
@@ -418,7 +422,7 @@ function renderTimer(now){
   const remaining=!timer?phase.seconds*1000:timer.mode==='running'?timer.until-now:timer.remaining;
   el('timer').dataset.mode=rest?'rest':'work';
   let status=phase?'Круг '+phase.round+' из '+rounds+' · ':'';
-  if(complete)status='Оба круга выполнены';
+  if(complete)status=isTitan()?'Все 5 кругов выполнены':'Оба круга выполнены';
   else if(!timer)status+= 'Готов к старту';
   else if(phase.betweenRounds)status='Отдых между кругами'+(timer.mode==='paused'?' · пауза':'');
   else status+= (rest?'Отдых':'Работа')+(timer.mode==='paused'?' · пауза':'');
@@ -431,12 +435,13 @@ function renderTimer(now){
   el('timer-progress').max=duration;
   el('timer-progress').value=complete?duration:Math.min(duration,Math.max(0,duration-remaining));
   text('timer-toggle',!timer?'Запустить таймер':timer.mode==='paused'?'Продолжить таймер':'Пауза');
-  const moves=isSuperset()?supersetMoves:coreMoves;
-  const title=isSuperset()?'Суперсет с гирей':'Комплекс на пресс';
+  const moves=isSuperset()?supersetMoves:isTitan()?titanMoves:coreMoves;
+  const title=isSuperset()?'Суперсет с гирей':isTitan()?titanTitle:'Комплекс на пресс';
   text('position',complete?title:'Упражнение '+(phase.index+1)+' из '+moves.length);
   text('gear',move?.gear||'');
-  text('dose',complete?'':isSuperset()?supersetWork+' сек. на упражнение':formatClock(moves[phase.index].seconds*1000)+' на упражнение');
-  text('exercise-title',rest?'Отдых':complete?(isSuperset()?'Суперсет завершён':'Пресс выполнен'):move.title);
+  const workTime=isSuperset()?supersetWork+' сек.':isTitan()?titanWork+' сек.':formatClock(moves[phase?.index]?.seconds*1000);
+  text('dose',complete?'':workTime+' на упражнение');
+  text('exercise-title',rest?'Отдых':complete?(isSuperset()?'Суперсет завершён':isTitan()?'Титан-комплекс завершён':'Пресс выполнен'):move.title);
   showExercise(complete?null:phase.id);
   el('next').hidden=isSuperset()&&!complete;
   el('previous').hidden=isSuperset();
@@ -448,10 +453,10 @@ function renderTimer(now){
 }
 
 function renderSession(focus=false){
-  if(isSuperset()||isCore()){
+  if(isSuperset()||isTitan()||isCore()){
     selectTimerTrack();
     el('timer').hidden=false;
-    el('timer').setAttribute('aria-label',isSuperset()?'Таймер суперсета с гирей':'Таймер пресса');
+    el('timer').setAttribute('aria-label',isSuperset()?'Таймер суперсета с гирей':isTitan()?'Таймер Титан-комплекса':'Таймер пресса');
     renderTimer(Date.now());
     if(focus){el('exercise-title').focus({preventScroll:true});resetScroll();}
     return;
@@ -490,7 +495,7 @@ function tick(){
 }
 
 function overviewScreen(){
-  const opener=isSuperset()?'superset-open':isStandalone()?'core-open':null;
+  const opener=isSuperset()?'superset-open':isTitan()?'titan-open':isStandalone()?'core-open':null;
   if(active?.timer?.mode==='running'){
     active.timer=pauseTimer(active.timer,Date.now(),activeTimerProfile().phases);
     persist();
@@ -544,23 +549,24 @@ function changeDailyExercise(delta){
   renderSession(true);
 }
 
-function moveCoreExercise(delta){
+function moveTimedExercise(delta){
   const now=Date.now();
-  const timer=updateTimer(active.timer,now,intervals);
+  const {phases}=activeTimerProfile();
+  const timer=updateTimer(active.timer,now,phases);
   const current=timer?.phase??0;
-  let phase=delta>0&&intervals[current]?.kind==='rest'?current:current+delta;
-  while(intervals[phase]?.kind==='rest')phase+=delta;
+  let phase=delta>0&&phases[current]?.kind==='rest'?current:current+delta;
+  while(phases[phase]?.kind==='rest')phase+=delta;
   if(phase<0){
     if(!isStandalone()&&active.index>0)changeDailyExercise(-1);
     return;
   }
   const running=timer?.mode==='running';
-  if(phase>=intervals.length){
-    active.timer={mode:'complete',phase:intervals.length,until:null,remaining:0};
+  if(phase>=phases.length){
+    active.timer={mode:'complete',phase:phases.length,until:null,remaining:0};
     releaseScreen();
-    if(running)timerAudio.currentTime=coreSeconds;
+    if(running)timerAudio.currentTime=isTitan()?titanSeconds:coreSeconds;
   }else{
-    const duration=intervals[phase].seconds*1000;
+    const duration=phases[phase].seconds*1000;
     active.timer=running
       ? {mode:'running',phase,until:now+duration,remaining:null}
       : {mode:'paused',phase,until:null,remaining:duration};
@@ -577,14 +583,14 @@ el('next').addEventListener('click',()=>{
     return;
   }
   if(active.finished){overviewScreen();return;}
-  if(isCore()){
-    if(active.timer?.mode!=='complete'){moveCoreExercise(1);return;}
+  if(isCore()||isTitan()){
+    if(active.timer?.mode!=='complete'){moveTimedExercise(1);return;}
     if(isStandalone()){overviewScreen();return;}
   }
   changeDailyExercise(1);
 });
 el('previous').addEventListener('click',()=>{
-  if(isCore())moveCoreExercise(-1);
+  if(isCore()||isTitan())moveTimedExercise(-1);
   else if(active.finished||active.index>0)changeDailyExercise(-1);
 });
 el('leave-core').addEventListener('click',()=>changeDailyExercise(1));
@@ -638,6 +644,10 @@ function openStandalone(key){
 }
 el('superset-open').addEventListener('click',()=>openStandalone('superset'));
 el('core-open').addEventListener('click',()=>openStandalone('standalone-core'));
+text('titan-summary',titanMoves.length+' упражнений · '+titanRounds+' кругов · '+formatClock(titanSeconds*1000)+
+  ' · '+titanWork+' сек. на упражнение · '+titanRest+' сек. отдыха между кругами');
+el('titan-list').replaceChildren(...titanMoves.map(move=>make('li','',move.title)));
+el('titan-open').addEventListener('click',()=>openStandalone('titan'));
 
 el('calendar-start').value=startOptions.includes(read(settingsKey))?read(settingsKey):calendarTimes.workoutStart;
 el('calendar-start').addEventListener('change',()=>{
