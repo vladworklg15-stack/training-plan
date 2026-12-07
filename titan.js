@@ -16,7 +16,7 @@ const pushup = {
   drawing:{file:'./technique-titan-pushup.jpg',alt:'Обе руки на дужке устойчивой гири. При опускании локти идут назад, корпус остаётся прямым.',phases:true}
 };
 
-export const titanTitle = 'Титан-комплекс с гирей · Titan Complex';
+export const titanTitle = 'Titan Complex';
 export const titanMoves = [
   exercises.goblet,
   thruster,
@@ -42,4 +42,4 @@ export function circuitIntervals(moves,rounds,work,rest){
 }
 export const titanIntervals = circuitIntervals(titanMoves,titanRounds,titanWork,titanRest);
 export const titanSeconds = titanIntervals.reduce((sum,phase)=>sum+phase.seconds,0);
-export const titanTrack = './titan-timer-shot-music.m4a';
+export const titanTrack = './titan-timer-shot.m4a';

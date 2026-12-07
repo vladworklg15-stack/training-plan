@@ -5,8 +5,8 @@ import {kettlebellAlternatives,kettlebellMedia,kettlebellVideos} from './kettleb
 import {calendarTimes,makeCalendar,schedule,startOptions} from './schedule.js?v=27';
 import {beginTimer,coreMoves,coreRounds,coreSeconds,coreTrack,formatClock,intervals,pauseTimer,plans,restSeconds,resumeTimer,sessionDate,updateTimer,weekAt} from './workout.js?v=27';
 import {supersetExercises,supersetIntervals,supersetMoves,supersetRest,supersetRoundRest,supersetRounds,supersetSeconds,supersetTrack,supersetWork} from './superset.js?v=27';
-import {titanExercises,titanIntervals,titanMoves,titanRest,titanRounds,titanSeconds,titanTitle,titanTrack,titanWork} from './titan.js?v=36';
-import {rockExercises,rockIntervals,rockMoves,rockRest,rockRounds,rockSeconds,rockTitle,rockTrack,rockWork} from './rock.js?v=36';
+import {titanExercises,titanIntervals,titanMoves,titanRest,titanRounds,titanSeconds,titanTitle,titanTrack,titanWork} from './titan.js?v=37';
+import {rockExercises,rockIntervals,rockMoves,rockRest,rockRounds,rockSeconds,rockTitle,rockTrack,rockWork} from './rock.js?v=37';
 
 const el=id=>document.getElementById(id);
 const overview=el('overview'), session=el('session');
@@ -54,7 +54,7 @@ const coreTimer=timerProfile(intervals,coreRounds);
 const kettlebellTimer=timerProfile(supersetIntervals,supersetRounds);
 const circuits={
   titan:{timer:timerProfile(titanIntervals,titanRounds),moves:titanMoves,exercises:titanExercises,
-    title:titanTitle,track:titanTrack,work:titanWork,rest:titanRest,seconds:titanSeconds,completion:'Титан-комплекс завершён'},
+    title:titanTitle,track:titanTrack,work:titanWork,rest:titanRest,seconds:titanSeconds,completion:'Titan Complex завершён'},
   rock:{timer:timerProfile(rockIntervals,rockRounds),moves:rockMoves,exercises:rockExercises,
     title:rockTitle,track:rockTrack,work:rockWork,rest:rockRest,seconds:rockSeconds,completion:'Rock Complex завершён'}
 };
