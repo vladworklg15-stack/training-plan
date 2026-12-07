@@ -47,6 +47,13 @@ h2 { line-height: 1.15; letter-spacing: -.028em; font-size: 1.1rem; }
 #begin-bar { display: flex; align-items: stretch; gap: 8px; }
 #begin { flex: 1; min-width: 0; }
 #reset-workout { flex: 0 1 auto; }
+.workout-divider {
+  height: 2px;
+  margin: 14px 0 18px;
+  border: 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #8b9b86 24%, #8b9b86 76%, transparent);
+}
 .calendar { border: 1px solid var(--line); border-radius: 13px; padding: 0 13px; background: var(--white); margin: 8px 0; }
 .calendar summary { min-height: 44px; padding: 10px 0; font-weight: 650; cursor: pointer; }
 .calendar[open] { padding-bottom: 13px; }
@@ -97,5 +104,5 @@ video { max-height: 440px; background: #f5f5f0; }
 @media (max-width: 600px) {
   .exercise-head { padding-block: 12px; }
   .exercise-head h1 { font-size: clamp(1.3rem, 5.7vw, 1.8rem); line-height: 1.12; }
-  #exercise-illustration { height: auto; max-height: min(320px, 32svh); }
+  #exercise-illustration { height: auto; max-height: min(320px, 32svh, max(110px, calc(100svh - 510px))); }
 }
