@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="stylesheet" href="./style.css?v=31">
-  <script type="module" src="./app.js?v=29"></script>
+  <script type="module" src="./app.js?v=32"></script>
 </head>
 <body>
   <header class="mast"><div class="frame brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>План тренировок</div></header>
@@ -62,13 +62,24 @@
       </section>
       <section class="kettlebell-entry" aria-labelledby="titan-title">
         <div>
-          <h2 id="titan-title">Титан-комплекс с гирей</h2>
+          <h2 id="titan-title">Титан-комплекс с гирей · <span lang="en">Titan Complex</span></h2>
           <p id="titan-summary" class="muted"></p>
         </div>
         <button id="titan-open" class="primary" type="button">Открыть Титан-комплекс</button>
         <details class="calendar">
           <summary>Список упражнений</summary>
           <ol id="titan-list" class="core-list"></ol>
+        </details>
+      </section>
+      <section class="kettlebell-entry" aria-labelledby="rock-title">
+        <div>
+          <h2 id="rock-title" lang="en">Rock Complex</h2>
+          <p id="rock-summary" class="muted"></p>
+        </div>
+        <button id="rock-open" class="primary" type="button">Открыть Rock Complex</button>
+        <details class="calendar">
+          <summary>Список упражнений</summary>
+          <ol id="rock-list" class="core-list"></ol>
         </details>
       </section>
       <details class="calendar" hidden>

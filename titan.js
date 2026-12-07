@@ -16,7 +16,7 @@ const pushup = {
   drawing:{file:'./technique-titan-pushup.jpg',alt:'Обе руки на дужке устойчивой гири. При опускании локти идут назад, корпус остаётся прямым.',phases:true}
 };
 
-export const titanTitle = 'Титан-комплекс с гирей';
+export const titanTitle = 'Титан-комплекс с гирей · Titan Complex';
 export const titanMoves = [
   exercises.goblet,
   thruster,
@@ -28,14 +28,18 @@ export const titanMoves = [
 ];
 export const titanExercises = Object.fromEntries(titanMoves.map(move=>[move.id,move]));
 export const titanRounds = 5;
-export const titanWork = 10;
+export const titanWork = 15;
 export const titanRest = 20;
-export const titanIntervals = [];
-for(let round=1;round<=titanRounds;round++){
-  if(round>1)titanIntervals.push({id:titanMoves[0].id,round,index:0,kind:'rest',betweenRounds:true,seconds:titanRest});
-  for(const [index,move] of titanMoves.entries()){
-    titanIntervals.push({id:move.id,round,index,kind:'work',seconds:titanWork});
+export function circuitIntervals(moves,rounds,work,rest){
+  const phases=[];
+  for(let round=1;round<=rounds;round++){
+    if(round>1)phases.push({id:moves[0].id,round,index:0,kind:'rest',betweenRounds:true,seconds:rest});
+    for(const [index,move] of moves.entries()){
+      phases.push({id:move.id,round,index,kind:'work',seconds:work});
+    }
   }
+  return phases;
 }
+export const titanIntervals = circuitIntervals(titanMoves,titanRounds,titanWork,titanRest);
 export const titanSeconds = titanIntervals.reduce((sum,phase)=>sum+phase.seconds,0);
-export const titanTrack = './titan-timer.m4a';
+export const titanTrack = './titan-timer-15s.m4a';
