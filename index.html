@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest?v=39">
   <link rel="apple-touch-icon" sizes="180x180" href="./training-icon-180.png">
   <link rel="stylesheet" href="./style.css?v=33">
-  <script type="module" src="./app.js?v=40"></script>
+  <script type="module" src="./app.js?v=41"></script>
 </head>
 <body>
   <header class="mast"><div class="frame brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>План тренировок</div></header>
@@ -35,33 +35,21 @@
           <h2 id="titan-title" lang="en">Titan Complex</h2>
           <p id="titan-summary" class="muted"></p>
         </div>
-        <button id="titan-open" class="primary" type="button">Открыть Titan Complex</button>
-        <details class="calendar">
-          <summary>Список упражнений</summary>
-          <ol id="titan-list" class="core-list"></ol>
-        </details>
+        <button id="titan-open" class="primary" type="button" aria-label="Открыть Titan Complex">Открыть</button>
       </section>
       <section class="kettlebell-entry" aria-labelledby="rock-title">
         <div>
           <h2 id="rock-title" lang="en">Rock Complex</h2>
           <p id="rock-summary" class="muted"></p>
         </div>
-        <button id="rock-open" class="primary" type="button">Открыть Rock Complex</button>
-        <details class="calendar">
-          <summary>Список упражнений</summary>
-          <ol id="rock-list" class="core-list"></ol>
-        </details>
+        <button id="rock-open" class="primary" type="button" aria-label="Открыть Rock Complex">Открыть</button>
       </section>
       <section class="kettlebell-entry" aria-labelledby="superset-title">
         <div>
           <h2 id="superset-title">Суперсет с гирей</h2>
           <p id="superset-summary" class="muted"></p>
         </div>
-        <button id="superset-open" class="primary" type="button">Открыть суперсет</button>
-        <details class="calendar">
-          <summary>Список упражнений</summary>
-          <ol id="superset-list" class="core-list"></ol>
-        </details>
+        <button id="superset-open" class="primary" type="button" aria-label="Открыть суперсет">Открыть</button>
       </section>
       <section class="kettlebell-entry" aria-labelledby="kettlebell-entry-title">
         <div>
@@ -76,11 +64,7 @@
           <h2 id="core-title">Комплекс на пресс</h2>
           <p id="core-summary" class="muted"></p>
         </div>
-        <button id="core-open" class="primary" type="button">Открыть комплекс на пресс</button>
-        <details class="calendar">
-          <summary>Список упражнений</summary>
-          <ol id="standalone-core-list" class="core-list"></ol>
-        </details>
+        <button id="core-open" class="primary" type="button" aria-label="Открыть комплекс на пресс">Открыть</button>
       </section>
       <details class="calendar" hidden>
         <summary>Музыка для пресса</summary>

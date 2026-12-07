@@ -627,9 +627,7 @@ el('timer-forward-five').addEventListener('click',()=>seekTimer(5000));
 
 text('superset-summary',supersetMoves.length+' упражнений · '+supersetRounds+' круга · '+formatClock(supersetSeconds*1000)+
   ' · '+supersetWork+' сек. работа / '+supersetRest+' сек. отдых · '+supersetRoundRest/60+' мин. между кругами');
-el('superset-list').replaceChildren(...supersetMoves.map(move=>make('li','',move.title)));
 text('core-summary',coreSummary+' · планка 2:00 в каждом круге · отдых '+restSeconds+' сек.');
-el('standalone-core-list').replaceChildren(...coreListItems());
 function openStandalone(key){
   active={key,timer:null};
   overview.hidden=true;
@@ -641,7 +639,6 @@ el('core-open').addEventListener('click',()=>openStandalone('standalone-core'));
 for(const [key,circuit] of Object.entries(circuits)){
   text(key+'-summary',circuit.moves.length+' упражнений · '+circuit.timer.rounds+' кругов · '+formatClock(circuit.seconds*1000)+
     ' · '+circuit.work+' сек. на упражнение · '+circuit.rest+' сек. отдыха между кругами');
-  el(key+'-list').replaceChildren(...circuit.moves.map(move=>make('li','',move.title)));
   el(key+'-open').addEventListener('click',()=>openStandalone(key));
 }
 

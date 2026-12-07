@@ -4,10 +4,10 @@ import {supersetMoves} from './superset.js?v=27';
 import {titanMoves,titanTrack} from './titan.js?v=40';
 import {rockMoves,rockTrack} from './rock.js?v=40';
 
-const name='training-week-v40';
+const name='training-week-v41';
 const scope=self.registration.scope;
 const absolute=path=>new URL(path,scope).href;
-const shell=['./index.html','./app.js?v=40','./titan.js?v=40','./rock.js?v=40','./videos.js?v=24','./illustrations.js?v=26','./kettlebells.js?v=26','./exercises.js?v=27','./schedule.js?v=27','./workout.js?v=27','./superset.js?v=27','./style.css?v=33','./manifest.webmanifest?v=39','./training-icon-180.png','./training-icon-192.png','./training-icon-512.png'];
+const shell=['./index.html','./app.js?v=41','./titan.js?v=40','./rock.js?v=40','./videos.js?v=24','./illustrations.js?v=26','./kettlebells.js?v=26','./exercises.js?v=27','./schedule.js?v=27','./workout.js?v=27','./superset.js?v=27','./style.css?v=33','./manifest.webmanifest?v=39','./training-icon-180.png','./training-icon-192.png','./training-icon-512.png'];
 const assets=new Set(shell.map(absolute));
 const media=new Set([absolute(coreTrack),absolute(titanTrack),absolute(rockTrack)]);
 const illustrations=new Set([
