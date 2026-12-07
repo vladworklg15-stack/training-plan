@@ -1,10 +1,10 @@
-import {exercises,muscles} from './exercises.js?v=21';
+import {exercises,muscles} from './exercises.js?v=26';
 import {exerciseReferences} from './videos.js?v=24';
-import {exerciseIllustrations} from './illustrations.js?v=24';
-import {kettlebellAlternatives,kettlebellMedia,kettlebellVideos} from './kettlebells.js';
-import {calendarTimes,makeCalendar,schedule,startOptions} from './schedule.js?v=9';
-import {beginTimer,coreFinisher,coreMoves,coreRounds,coreSeconds,formatClock,intervals,pauseTimer,plans,restSeconds,resumeTimer,sessionDate,updateTimer,weekAt} from './workout.js?v=22';
-import {supersetExercises,supersetIntervals,supersetMoves,supersetRest,supersetRoundRest,supersetRounds,supersetSeconds,supersetTrack,supersetWork} from './superset.js?v=25';
+import {exerciseIllustrations} from './illustrations.js?v=26';
+import {kettlebellAlternatives,kettlebellMedia,kettlebellVideos} from './kettlebells.js?v=26';
+import {calendarTimes,makeCalendar,schedule,startOptions} from './schedule.js?v=26';
+import {beginTimer,coreMoves,coreRounds,coreSeconds,coreTrack,formatClock,intervals,pauseTimer,plans,restSeconds,resumeTimer,sessionDate,updateTimer,weekAt} from './workout.js?v=26';
+import {supersetExercises,supersetIntervals,supersetMoves,supersetRest,supersetRoundRest,supersetRounds,supersetSeconds,supersetTrack,supersetWork} from './superset.js?v=26';
 
 const el=id=>document.getElementById(id);
 const overview=el('overview'), session=el('session');
@@ -14,7 +14,16 @@ const kettlebellLibrary=el('kettlebell-library'), kettlebellPlayer=el('kettlebel
 const dateFormat=new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long'});
 const storeKey='training-week-in-progress-v1';
 const settingsKey='training-week-calendar-start';
-const addedExercisePositions={wed:1,thu:0,fri:7};
+const legacyPlans={
+  mon:['goblet','rdl','gobletLunge','calf','core'],
+  tue:['pull','floorPress','row','curl','pushdown','cycle'],
+  wed:['core','roller','gripper','walk'],
+  thu:['split','kickRdl','bridge','bentCalf'],
+  fri:['pull','overhead','row','pushup','shrug','hammer','pushdown','cycle'],
+  sat:['walk'],sun:['walk']
+};
+const replacements={rdl:'kbRdlSquat',calf:'loadedCalf',row:'kbSingleRow',curl:'seatedCurl',
+  kickRdl:'kbRdlSquat',bridge:'goblet',bentCalf:'loadedCalf'};
 const read = key => {
   try { return JSON.parse(localStorage.getItem(key)); }
   catch { return null; }
@@ -28,8 +37,6 @@ let active=null;
 let pageProgress=null;
 let currentExercise=null;
 const timerAudio=el('timer-audio');
-const defaultTimerTrack=timerAudio.getAttribute('src');
-const offlineTimerTrack=timerAudio.getAttribute('data-offline-src');
 let personalTrackUrl=null;
 let audioRequest=0;
 function timerProfile(phases,rounds){
@@ -44,6 +51,8 @@ function timerProfile(phases,rounds){
 const coreTimer=timerProfile(intervals,coreRounds);
 const kettlebellTimer=timerProfile(supersetIntervals,supersetRounds);
 const isSuperset=()=>active?.key==='superset';
+const isStandalone=()=>isSuperset()||active?.key==='standalone-core';
+const isCore=()=>active?.key==='standalone-core'||(!active?.finished&&plans[active?.key]?.[active.index]?.id==='core');
 const activeTimerProfile=()=>isSuperset()?kettlebellTimer:coreTimer;
 const exerciseFor=id=>supersetExercises[id]||exercises[id];
 let wakeLock=null;
@@ -53,10 +62,11 @@ let kettlebellOpener=null;
 let lastKettlebell=kettlebellVideos[0];
 
 function resetScroll(){window.scrollTo(0,0);}
-function titleFor(item){return item.id==='core'?'Комплекс на пресс':item.title||exercises[item.id].title;}
-function gearFor(item){return item.id==='core'?'Коврик':item.gear||exercises[item.id].gear;}
+const coreSummary=coreRounds+' круга · '+formatClock(coreSeconds*1000);
+function titleFor(item){return item.id==='core'?'Комплекс на пресс':item.title||exerciseFor(item.id).title;}
+function gearFor(item){return item.id==='core'?'Коврик':item.gear||exerciseFor(item.id).gear;}
 function doseFor(item){
-  if(item.id==='core') return coreRounds+' круга + планка · '+formatClock(coreSeconds*1000);
+  if(item.id==='core') return coreSummary;
   if(item.target)return item.target;
   return item.sets+' × '+item.reps;
 }
@@ -71,9 +81,8 @@ function recover(day){
   const value=belongsToDay(pageProgress,day)?pageProgress:read(storeKey);
   if(!belongsToDay(value,day) ||
     !Number.isInteger(value.index) || value.index<0) return null;
-  // Older sessions recorded only the index, before the kettlebell exercises were inserted.
-  const index=value.exerciseId ? workoutFor(day).findIndex(item=>item.id===value.exerciseId)
-    : value.index+Number(value.index>=(addedExercisePositions[day.key]??Infinity));
+  const id=value.exerciseId||legacyPlans[day.key][value.index];
+  const index=workoutFor(day).findIndex(item=>item.id===(replacements[id]||id));
   if(index<0 || index>=workoutFor(day).length)return null;
   if(value!==pageProgress&&workoutFor(day)[index].id==='core')return null;
   return {...value,index,timer:value===pageProgress?value.timer:null};
@@ -89,6 +98,9 @@ function make(tag,className,content){
   if(className)node.className=className;
   if(content!==undefined)node.textContent=content;
   return node;
+}
+function coreListItems(){
+  return coreMoves.map(move=>make('li','',exercises[move.id].title+' · '+formatClock(move.seconds*1000)));
 }
 
 function renderOverview(){
@@ -123,9 +135,8 @@ function renderOverview(){
     row.append(heading,make('p','muted',gearFor(item)));
     if(item.id==='core'){
       const list=make('ol','core-list');
-      for(const move of coreMoves)list.append(make('li','',exercises[move.id].title+' · '+move.seconds+' сек.'));
-      row.append(list,make('p','plan-dose','После двух кругов · '+exercises[coreFinisher.id].title+' · '+formatClock(coreFinisher.seconds*1000)),
-        make('p','muted','Отдых между этапами · '+restSeconds+' сек.'));
+      list.append(...coreListItems());
+      row.append(list,make('p','muted','Отдых между упражнениями · '+restSeconds+' сек.'));
     }
     return row;
   }));
@@ -193,6 +204,7 @@ el('kettlebell-list').replaceChildren(...kettlebellVideos.map(clip=>{
   return button;
 }));
 el('kettlebell-open').addEventListener('click',()=>openKettlebells(lastKettlebell,el('kettlebell-open')));
+text('kettlebell-open','Все '+kettlebellVideos.length+' видео');
 el('kettlebell-today').addEventListener('click',()=>{
   const clip=kettlebellVideos.find(video=>video.id===kettlebellAlternatives[selected.key]);
   if(clip)openKettlebells(clip,el('kettlebell-today'));
@@ -211,7 +223,7 @@ kettlebellPlayer.addEventListener('error',()=>{
 });
 
 function persist(){
-  if(isSuperset())return;
+  if(isStandalone())return;
   pageProgress=!active||active.finished?null:{...active,exerciseId:plans[active.key][active.index].id};
   if(!pageProgress||pageProgress.exerciseId==='core'){
     save(storeKey,null);
@@ -235,7 +247,7 @@ function stopTimerAudio(){
 
 function preferredTimerTrack(){
   if(isSuperset())return supersetTrack;
-  return personalTrackUrl||(navigator.onLine===false?offlineTimerTrack:defaultTimerTrack);
+  return personalTrackUrl||coreTrack;
 }
 
 function selectTimerTrack(){
@@ -405,8 +417,8 @@ function renderTimer(now){
   const rest=phase?.kind==='rest';
   const remaining=!timer?phase.seconds*1000:timer.mode==='running'?timer.until-now:timer.remaining;
   el('timer').dataset.mode=rest?'rest':'work';
-  let status=phase?.round?'Круг '+phase.round+' из '+rounds+' · ':'Финал · ';
-  if(complete)status=isSuperset()?'Оба круга выполнены':'Два круга и планка выполнены';
+  let status=phase?'Круг '+phase.round+' из '+rounds+' · ':'';
+  if(complete)status='Оба круга выполнены';
   else if(!timer)status+= 'Готов к старту';
   else if(phase.betweenRounds)status='Отдых между кругами'+(timer.mode==='paused'?' · пауза':'');
   else status+= (rest?'Отдых':'Работа')+(timer.mode==='paused'?' · пауза':'');
@@ -419,21 +431,27 @@ function renderTimer(now){
   el('timer-progress').max=duration;
   el('timer-progress').value=complete?duration:Math.min(duration,Math.max(0,duration-remaining));
   text('timer-toggle',!timer?'Запустить таймер':timer.mode==='paused'?'Продолжить таймер':'Пауза');
-  if(isSuperset()){
-    text('position',complete?'Суперсет с гирей':'Упражнение '+(phase.index+1)+' из '+supersetMoves.length);
-    text('gear',move?.gear||'');
-    text('dose',complete?'':supersetWork+' сек. на упражнение');
-  }
+  const moves=isSuperset()?supersetMoves:coreMoves;
+  const title=isSuperset()?'Суперсет с гирей':'Комплекс на пресс';
+  text('position',complete?title:'Упражнение '+(phase.index+1)+' из '+moves.length);
+  text('gear',move?.gear||'');
+  text('dose',complete?'':isSuperset()?supersetWork+' сек. на упражнение':formatClock(moves[phase.index].seconds*1000)+' на упражнение');
   text('exercise-title',rest?'Отдых':complete?(isSuperset()?'Суперсет завершён':'Пресс выполнен'):move.title);
   showExercise(complete?null:phase.id);
-  el('next').hidden=!complete;
+  el('next').hidden=isSuperset()&&!complete;
+  el('previous').hidden=isSuperset();
+  el('previous').disabled=!complete&&phase.round===1&&phase.index===0&&(isStandalone()||active.index===0);
+  el('leave-core').hidden=isStandalone()||complete;
+  const lastWork=phase?.kind==='work'&&timer?.phase===phases.length-1;
+  text('next',complete?(isStandalone()?'Вернуться к плану':'Продолжить тренировку дня'):
+    lastWork?'Завершить комплекс':'Следующее упражнение');
 }
 
 function renderSession(focus=false){
-  if(isSuperset()){
+  if(isSuperset()||isCore()){
+    selectTimerTrack();
     el('timer').hidden=false;
-    el('timer').setAttribute('aria-label','Таймер суперсета с гирей');
-    text('next','Вернуться к плану');
+    el('timer').setAttribute('aria-label',isSuperset()?'Таймер суперсета с гирей':'Таймер пресса');
     renderTimer(Date.now());
     if(focus){el('exercise-title').focus({preventScroll:true});resetScroll();}
     return;
@@ -441,21 +459,18 @@ function renderSession(focus=false){
   const entries=plans[active.key];
   const item=entries[active.index];
   const done=active.finished;
-  const core=item?.id==='core'&&!done;
   text('position',done?'Выполнено упражнений · '+entries.length:'Упражнение '+(active.index+1)+' из '+entries.length);
   text('gear',done?'':gearFor(item));
   text('dose',done?'':doseFor(item));
-  el('timer').hidden=!core;
-  el('timer').setAttribute('aria-label','Таймер пресса');
-  if(core){
-    renderTimer(Date.now());
-  }else{
-    text('exercise-title',done?'Тренировка завершена':titleFor(item));
-    showExercise(done?null:item.id);
-    el('next').hidden=false;
-  }
+  el('timer').hidden=true;
+  text('exercise-title',done?'Тренировка завершена':titleFor(item));
+  showExercise(done?null:item.id);
+  el('next').hidden=false;
+  el('previous').hidden=false;
+  el('previous').disabled=!done&&active.index===0;
+  el('leave-core').hidden=true;
   text('next',done?'Вернуться к плану':active.index===entries.length-1?'Завершить тренировку':
-    core?'Продолжить тренировку':'Следующее упражнение');
+    'Следующее упражнение');
   if(focus){
     el('exercise-title').focus({preventScroll:true});
     resetScroll();
@@ -475,7 +490,7 @@ function tick(){
 }
 
 function overviewScreen(){
-  const wasSuperset=isSuperset();
+  const opener=isSuperset()?'superset-open':isStandalone()?'core-open':null;
   if(active?.timer?.mode==='running'){
     active.timer=pauseTimer(active.timer,Date.now(),activeTimerProfile().phases);
     persist();
@@ -487,9 +502,9 @@ function overviewScreen(){
   overview.hidden=false;
   active=null;
   renderOverview();
-  if(wasSuperset){
+  if(opener){
     selectTimerTrack();
-    el('superset-open').focus();
+    el(opener).focus();
     return;
   }
   el('day-title').setAttribute('tabindex','-1');
@@ -513,18 +528,66 @@ el('reset-workout').addEventListener('click',()=>{
   el('begin').focus({preventScroll:true});
 });
 el('back').addEventListener('click',overviewScreen);
+
+function changeDailyExercise(delta){
+  stopTimerAudio();
+  releaseScreen();
+  if(active.finished){
+    active.finished=false;
+  }else if(active.index+delta===plans[active.key].length){
+    active.finished=true;
+  }else{
+    active.index+=delta;
+  }
+  active.timer=null;
+  persist();
+  renderSession(true);
+}
+
+function moveCoreExercise(delta){
+  const now=Date.now();
+  const timer=updateTimer(active.timer,now,intervals);
+  const current=timer?.phase??0;
+  let phase=delta>0&&intervals[current]?.kind==='rest'?current:current+delta;
+  while(intervals[phase]?.kind==='rest')phase+=delta;
+  if(phase<0){
+    if(!isStandalone()&&active.index>0)changeDailyExercise(-1);
+    return;
+  }
+  const running=timer?.mode==='running';
+  if(phase>=intervals.length){
+    active.timer={mode:'complete',phase:intervals.length,until:null,remaining:0};
+    releaseScreen();
+    if(running)timerAudio.currentTime=coreSeconds;
+  }else{
+    const duration=intervals[phase].seconds*1000;
+    active.timer=running
+      ? {mode:'running',phase,until:now+duration,remaining:null}
+      : {mode:'paused',phase,until:null,remaining:duration};
+    if(running)timerAudio.currentTime=timerAudioPosition(active.timer,now);
+    else stopTimerAudio();
+  }
+  persist();
+  renderSession(true);
+}
+
 el('next').addEventListener('click',()=>{
   if(isSuperset()){
     if(active.timer?.mode==='complete')overviewScreen();
     return;
   }
   if(active.finished){overviewScreen();return;}
-  if(plans[active.key][active.index].id==='core'&&active.timer?.mode!=='complete')return;
-  if(active.index===plans[active.key].length-1) active.finished=true;
-  else {active.index++;active.timer=null;}
-  persist();
-  renderSession(true);
+  if(isCore()){
+    if(active.timer?.mode!=='complete'){moveCoreExercise(1);return;}
+    if(isStandalone()){overviewScreen();return;}
+  }
+  changeDailyExercise(1);
 });
+el('previous').addEventListener('click',()=>{
+  if(isCore())moveCoreExercise(-1);
+  else if(active.finished||active.index>0)changeDailyExercise(-1);
+});
+el('leave-core').addEventListener('click',()=>changeDailyExercise(1));
 el('timer-toggle').addEventListener('click',()=>{
   const now=Date.now();
   const {phases}=activeTimerProfile();
@@ -565,13 +628,16 @@ el('timer-forward-five').addEventListener('click',()=>seekTimer(5000));
 text('superset-summary',supersetMoves.length+' упражнений · '+supersetRounds+' круга · '+formatClock(supersetSeconds*1000)+
   ' · '+supersetWork+' сек. работа / '+supersetRest+' сек. отдых · '+supersetRoundRest/60+' мин. между кругами');
 el('superset-list').replaceChildren(...supersetMoves.map(move=>make('li','',move.title)));
-el('superset-open').addEventListener('click',()=>{
-  active={key:'superset',timer:null};
-  selectTimerTrack();
+text('core-summary',coreSummary+' · планка 2:00 в каждом круге · отдых '+restSeconds+' сек.');
+el('standalone-core-list').replaceChildren(...coreListItems());
+function openStandalone(key){
+  active={key,timer:null};
   overview.hidden=true;
   session.hidden=false;
   renderSession(true);
-});
+}
+el('superset-open').addEventListener('click',()=>openStandalone('superset'));
+el('core-open').addEventListener('click',()=>openStandalone('standalone-core'));
 
 el('calendar-start').value=startOptions.includes(read(settingsKey))?read(settingsKey):calendarTimes.workoutStart;
 el('calendar-start').addEventListener('change',()=>{
@@ -604,7 +670,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('pageshow',event=>{
   if(!event.persisted)return;
-  if(isSuperset()){overviewScreen();return;}
+  if(isStandalone()){overviewScreen();return;}
   if(pageProgress?.exerciseId!=='core')return;
   pageProgress=null;
   if(active)active.timer=null;

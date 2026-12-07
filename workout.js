@@ -8,39 +8,36 @@ const cardio = (id,target,gear)=>({id,target,gear});
 const abs = {id:'core'};
 const weekendWalk = {...cardio('walk','Минимум 5 км','Беговая дорожка или прогулка на улице'),title:'Ходьба'};
 export const plans = {
-  mon:[set('goblet',3,'15'),set('rdl',3,'8–15'),set('gobletLunge',2,'8–10 на ногу'),set('calf',3,'12–20 на ногу'),abs],
-  tue:[set('pull',2,'10–12'),set('floorPress',3,'8–15'),set('row',2,'10–15 на руку'),
-    set('curl',2,'10–15 на руку'),set('pushdown',2,'10–15 на руку'),cardio('cycle','40 минут')],
-  wed:[abs,set('sideBend',2,'8–10 на сторону'),set('roller',2,'1 подъём и спуск'),set('gripper',2,'10–15 на руку'),cardio('walk','До 5 км')],
-  thu:[set('swing',2,'8–10'),set('split',3,'8–12 на ногу','Собственный вес'),set('kickRdl',3,'8–12 на ногу'),
-    set('bridge',2,'10–15 на ногу'),set('bentCalf',3,'12–20')],
-  fri:[set('pull',2,'10–12'),set('overhead',2,'8–12'),set('row',2,'10–15 на руку'),
-    set('pushup',2,'8–15'),set('shrug',3,'12–20'),set('hammer',2,'10–15'),
-    set('pushdown',2,'10–15 на руку'),set('plankDrag',2,'4–6 на сторону'),cardio('cycle','40 минут')],
+  mon:[set('goblet',3,'20'),set('kbRdlSquat',3,'20'),set('gobletLunge',3,'10–12 на ногу'),
+    set('loadedCalf',3,'25 на ногу'),abs,set('pull',2,'10–12'),cardio('cycle','40 минут')],
+  tue:[set('pull',2,'10–12'),set('floorPress',3,'25–30'),set('kbSingleRow',3,'20 на руку'),
+    set('seatedCurl',2,'15 на руку'),set('kbBicepsCurl',3,'10–15','Гиря 16 кг'),set('pushdown',3,'20–25 на руку'),
+    set('kbStandingPullover',3,'10–15'),set('kbOverheadExtension',3,'10–15'),
+    set('kbHalo',3,'8 в каждую сторону'),cardio('walk','3–4 км')],
+  wed:[abs,set('sideBend',3,'10–15 на сторону'),set('kbStandingPullover',3,'10–15'),
+    set('kbBicepsCurl',3,'15–20','Гиря 16 кг'),set('roller',3,'3 подъёма и спуска','Кистевой роллер · груз 12 кг'),
+    set('gripper',3,'25–30 на руку'),cardio('cycle','40 минут')],
+  thu:[set('swing',3,'20'),set('split',3,'10–12 на ногу','Гиря 16 кг'),set('kbRdlSquat',3,'15'),
+    set('goblet',3,'15'),set('loadedCalf',3,'25 на ногу'),set('pull',2,'10–12'),cardio('walk','3–4 км')],
+  fri:[abs,set('pull',2,'10–12'),set('overhead',3,'20'),set('kbSingleRow',3,'20 на руку'),
+    set('shrug',3,'50'),set('hammer',3,'15'),set('pushdown',3,'20 на руку'),cardio('cycle','40 минут')],
   sat:[weekendWalk],sun:[weekendWalk]
 };
 
 export const coreMoves = [
-  {id:'crunch', seconds:35}, {id:'cross',seconds:35}, {id:'legRaise',seconds:35}, {id:'climber',seconds:60}
+  {id:'crunch',seconds:40}, {id:'cross',seconds:40}, {id:'legRaise',seconds:40},
+  {id:'climber',seconds:60}, {id:'plank',seconds:120}
 ];
 export const coreRounds = 2;
 export const restSeconds = 12;
-export const coreFinisher = {id:'plank',seconds:120};
+export const coreTrack = './press-mix-two-rounds.m4a';
 export const intervals = [];
 for(let round=1;round<=coreRounds;round++){
   for(const [index,movement] of coreMoves.entries()){
-    intervals.push({...movement,round,kind:'work'});
-    const last = index===coreMoves.length-1;
-    if(!last || round<coreRounds){
-      intervals.push({kind:'rest',seconds:restSeconds,round:last?round+1:round,
-        id:coreMoves[last?0:index+1].id});
-    }
+    if(intervals.length)intervals.push({id:movement.id,seconds:restSeconds,round,index,kind:'rest'});
+    intervals.push({...movement,round,index,kind:'work'});
   }
 }
-intervals.push(
-  {id:coreFinisher.id,seconds:restSeconds,kind:'rest'},
-  {...coreFinisher,kind:'work'}
-);
 export const coreSeconds = intervals.reduce((sum,phase)=>sum+phase.seconds,0);
 export const formatClock = ms => {
   const seconds=Math.max(0,Math.ceil(ms/1000));

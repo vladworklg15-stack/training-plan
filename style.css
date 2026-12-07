@@ -43,6 +43,8 @@ h2 { line-height: 1.15; letter-spacing: -.028em; font-size: 1.1rem; }
 .primary,.outline,.timer-button { border: 1px solid var(--line); border-radius: 11px; background: var(--white); font-weight: 720; padding: 7px 14px; }
 .primary,.timer-button { background: var(--lime); border-color: #b1c96d; color: var(--ink); }
 .wide { width: 100%; font-size: 1.06rem; min-height: 52px; }
+.exercise-navigation { display: grid; gap: 7px; }
+.previous-exercise { background: rgb(196 62 62 / 15%); border-color: rgb(157 42 42 / 40%); color: #692828; }
 #begin-bar { display: flex; align-items: stretch; gap: 8px; }
 #begin { flex: 1; min-width: 0; }
 #reset-workout { flex: 0 1 auto; }

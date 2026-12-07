@@ -9,8 +9,8 @@
   <title>План тренировок</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=23">
-  <script type="module" src="./app.js?v=25"></script>
+  <link rel="stylesheet" href="./style.css?v=26">
+  <script type="module" src="./app.js?v=26"></script>
 </head>
 <body>
   <header class="mast"><div class="frame brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>План тренировок</div></header>
@@ -33,7 +33,7 @@
           <h2 id="kettlebell-entry-title">Комплексы с гирей</h2>
           <p id="kettlebell-entry-summary" class="muted"></p>
         </div>
-        <button id="kettlebell-open" class="outline" type="button">Все 16 видео</button>
+        <button id="kettlebell-open" class="outline" type="button">Все видео</button>
         <button id="kettlebell-today" class="outline" type="button" hidden>Открыть вариант дня</button>
       </section>
       <section class="kettlebell-entry" aria-labelledby="superset-title">
@@ -45,6 +45,17 @@
         <details class="calendar">
           <summary>Список упражнений</summary>
           <ol id="superset-list" class="core-list"></ol>
+        </details>
+      </section>
+      <section class="kettlebell-entry" aria-labelledby="core-title">
+        <div>
+          <h2 id="core-title">Комплекс на пресс</h2>
+          <p id="core-summary" class="muted"></p>
+        </div>
+        <button id="core-open" class="primary" type="button">Открыть комплекс на пресс</button>
+        <details class="calendar">
+          <summary>Список упражнений</summary>
+          <ol id="standalone-core-list" class="core-list"></ol>
         </details>
       </section>
       <details class="calendar" hidden>
@@ -106,7 +117,7 @@
           </div>
           <button class="timer-button" id="timer-toggle" type="button">Запустить таймер</button>
           <p id="timer-audio-status" role="status" hidden></p>
-          <audio id="timer-audio" src="./press-mix-plank.m4a" data-offline-src="./timer-core-sport-plank.m4a" preload="metadata" hidden></audio>
+          <audio id="timer-audio" preload="metadata" hidden></audio>
         </section>
         <div id="exercise-content">
           <figure id="exercise-figure" hidden>
@@ -124,8 +135,10 @@
           </div>
         </div>
       </article>
-      <div class="bottom-bar">
+      <div class="bottom-bar exercise-navigation">
         <button class="primary wide" id="next" type="button">Следующее упражнение</button>
+        <button class="outline wide previous-exercise" id="previous" type="button" disabled>Предыдущее упражнение</button>
+        <button class="outline" id="leave-core" type="button" hidden>Продолжить тренировку дня</button>
       </div>
     </section>
   </main>

@@ -1,5 +1,5 @@
-import {exercises} from './exercises.js?v=21';
-import {exerciseIllustrations} from './illustrations.js?v=24';
+import {exercises} from './exercises.js?v=26';
+import {exerciseIllustrations} from './illustrations.js?v=26';
 
 const supersetRows = [
   ['01','kbRow','Тяга гири в наклоне',['lats','upperBack'],['biceps','forearms'],

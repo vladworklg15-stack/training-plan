@@ -1,4 +1,11 @@
 export const exerciseIllustrations = {
+  "kbRdlSquat": {file:"./technique-rdl-squat.jpg",alt:"Наклон с гирей у ног, выпрямление с гирей у груди, затем присед на обеих ногах.",phases:true},
+  "loadedCalf": {file:"./technique-loaded-calf.jpg",alt:"На одной ноге подними пятку, гиря висит сбоку, свободная рука на опоре.",phases:true},
+  "kbSingleRow": {file:"./technique-single-row.jpg",alt:"Свободная рука на опоре. Из наклона подтяни гирю к нижним рёбрам, ведя локоть назад.",phases:true},
+  "seatedCurl": {file:"./technique-seated-curl.jpg",alt:"Сидя на стуле, подними одну гантель, удерживая локоть у корпуса.",phases:true},
+  "kbStandingPullover": {file:"./technique-standing-pullover.jpg",alt:"Проведи гирю от пояса через верх за голову и верни тем же путём.",phases:true},
+  "kbOverheadExtension": {file:"./technique-triceps-extension.jpg",alt:"Сгибай и выпрямляй локти, опуская гирю за голову и возвращая вверх.",phases:true},
+  "kbHalo": {file:"./technique-halo.jpg",alt:"Гиря движется от груди сбоку и за головой, затем через другое плечо обратно к груди.",phases:true},
   "goblet": {
     "file": "./technique-goblet-squat.jpg",
     "alt": "Присед с гирей у груди. Гиря остаётся у груди, а обе стопы прижаты к полу.",
@@ -99,8 +106,8 @@ export const exerciseIllustrations = {
     "phases": false
   },
   "split": {
-    "file": "./media/technique-split.jpg",
-    "alt": "Стопы остаются в разножке. При сгибании коленей заднее колено приближается к полу, передняя стопа остаётся прижатой.",
+    "file": "./technique-loaded-split.jpg",
+    "alt": "Гиря у груди. Стопы остаются в разножке, задние пальцы на полу, передняя стопа прижата.",
     "phases": true
   },
   "kickRdl": {
