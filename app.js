@@ -1,10 +1,10 @@
-import {exercises,muscles} from './exercises.js?v=26';
+import {exercises,muscles} from './exercises.js?v=27';
 import {exerciseReferences} from './videos.js?v=24';
 import {exerciseIllustrations} from './illustrations.js?v=26';
 import {kettlebellAlternatives,kettlebellMedia,kettlebellVideos} from './kettlebells.js?v=26';
-import {calendarTimes,makeCalendar,schedule,startOptions} from './schedule.js?v=26';
-import {beginTimer,coreMoves,coreRounds,coreSeconds,coreTrack,formatClock,intervals,pauseTimer,plans,restSeconds,resumeTimer,sessionDate,updateTimer,weekAt} from './workout.js?v=26';
-import {supersetExercises,supersetIntervals,supersetMoves,supersetRest,supersetRoundRest,supersetRounds,supersetSeconds,supersetTrack,supersetWork} from './superset.js?v=26';
+import {calendarTimes,makeCalendar,schedule,startOptions} from './schedule.js?v=27';
+import {beginTimer,coreMoves,coreRounds,coreSeconds,coreTrack,formatClock,intervals,pauseTimer,plans,restSeconds,resumeTimer,sessionDate,updateTimer,weekAt} from './workout.js?v=27';
+import {supersetExercises,supersetIntervals,supersetMoves,supersetRest,supersetRoundRest,supersetRounds,supersetSeconds,supersetTrack,supersetWork} from './superset.js?v=27';
 
 const el=id=>document.getElementById(id);
 const overview=el('overview'), session=el('session');

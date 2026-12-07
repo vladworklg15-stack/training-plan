@@ -18,7 +18,8 @@ export const plans = {
     set('kbBicepsCurl',3,'15–20','Гиря 16 кг'),set('roller',3,'3 подъёма и спуска','Кистевой роллер · груз 12 кг'),
     set('gripper',3,'25–30 на руку'),cardio('cycle','40 минут')],
   thu:[set('swing',3,'20'),set('split',3,'10–12 на ногу','Гиря 16 кг'),set('kbRdlSquat',3,'15'),
-    set('goblet',3,'15'),set('loadedCalf',3,'25 на ногу'),set('pull',2,'10–12'),cardio('walk','3–4 км')],
+    set('goblet',3,'15'),set('loadedCalf',3,'25 на ногу'),set('pull',2,'10–12'),
+    set('seatedCurl',3,'15 на руку'),set('kbBicepsCurl',3,'10–15','Гиря 16 кг'),cardio('walk','3–4 км')],
   fri:[abs,set('pull',2,'10–12'),set('overhead',3,'20'),set('kbSingleRow',3,'20 на руку'),
     set('shrug',3,'50'),set('hammer',3,'15'),set('pushdown',3,'20 на руку'),cardio('cycle','40 минут')],
   sat:[weekendWalk],sun:[weekendWalk]

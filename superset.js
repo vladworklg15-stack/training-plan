@@ -1,4 +1,4 @@
-import {exercises} from './exercises.js?v=26';
+import {exercises} from './exercises.js?v=27';
 import {exerciseIllustrations} from './illustrations.js?v=26';
 
 const supersetRows = [

@@ -1,11 +1,11 @@
-import {coreTrack} from './workout.js?v=26';
+import {coreTrack} from './workout.js?v=27';
 import {exerciseIllustrations} from './illustrations.js?v=26';
-import {supersetMoves} from './superset.js?v=26';
+import {supersetMoves} from './superset.js?v=27';
 
-const name='training-week-v26';
+const name='training-week-v27';
 const scope=self.registration.scope;
 const absolute=path=>new URL(path,scope).href;
-const shell=['./index.html','./app.js?v=26','./videos.js?v=24','./illustrations.js?v=26','./kettlebells.js?v=26','./exercises.js?v=26','./schedule.js?v=26','./workout.js?v=26','./superset.js?v=26','./style.css?v=26','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const shell=['./index.html','./app.js?v=27','./videos.js?v=24','./illustrations.js?v=26','./kettlebells.js?v=26','./exercises.js?v=27','./schedule.js?v=27','./workout.js?v=27','./superset.js?v=27','./style.css?v=26','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const assets=new Set(shell.map(absolute));
 const media=new Set([absolute(coreTrack)]);
 const illustrations=new Set([
