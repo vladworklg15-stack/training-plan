@@ -5,8 +5,8 @@ import {kettlebellAlternatives,kettlebellMedia,kettlebellVideos} from './kettleb
 import {calendarTimes,makeCalendar,schedule,startOptions} from './schedule.js?v=27';
 import {beginTimer,coreMoves,coreRounds,coreSeconds,coreTrack,formatClock,intervals,pauseTimer,plans,restSeconds,resumeTimer,sessionDate,updateTimer,weekAt} from './workout.js?v=27';
 import {supersetExercises,supersetIntervals,supersetMoves,supersetRest,supersetRoundRest,supersetRounds,supersetSeconds,supersetTrack,supersetWork} from './superset.js?v=27';
-import {titanExercises,titanIntervals,titanMoves,titanRest,titanRounds,titanSeconds,titanTitle,titanTrack,titanWork} from './titan.js?v=35';
-import {rockExercises,rockIntervals,rockMoves,rockRest,rockRounds,rockSeconds,rockTitle,rockTrack,rockWork} from './rock.js?v=35';
+import {titanExercises,titanIntervals,titanMoves,titanRest,titanRounds,titanSeconds,titanTitle,titanTrack,titanWork} from './titan.js?v=36';
+import {rockExercises,rockIntervals,rockMoves,rockRest,rockRounds,rockSeconds,rockTitle,rockTrack,rockWork} from './rock.js?v=36';
 
 const el=id=>document.getElementById(id);
 const overview=el('overview'), session=el('session');
