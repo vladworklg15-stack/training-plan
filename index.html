@@ -9,8 +9,8 @@
   <title>План тренировок</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=26">
-  <script type="module" src="./app.js?v=28"></script>
+  <link rel="stylesheet" href="./style.css?v=29">
+  <script type="module" src="./app.js?v=29"></script>
 </head>
 <body>
   <header class="mast"><div class="frame brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>План тренировок</div></header>
@@ -130,11 +130,15 @@
           <p id="timer-audio-status" role="status" hidden></p>
           <audio id="timer-audio" preload="metadata" hidden></audio>
         </section>
+        <figure id="exercise-figure" hidden>
+          <img id="exercise-illustration" alt="">
+          <figcaption id="exercise-phases" hidden><span>Исходное положение</span><span>Рабочее положение</span></figcaption>
+        </figure>
+        <div class="exercise-navigation" role="group" aria-label="Переход между упражнениями">
+          <button class="primary" id="previous" type="button" disabled>Назад</button>
+          <button class="primary" id="next" type="button">Вперёд</button>
+        </div>
         <div id="exercise-content">
-          <figure id="exercise-figure" hidden>
-            <img id="exercise-illustration" alt="">
-            <figcaption id="exercise-phases" hidden><span>Исходное положение</span><span>Рабочее положение</span></figcaption>
-          </figure>
           <div class="video-details">
             <p id="video-status" class="muted" hidden></p>
             <a id="video-source" target="_blank" rel="noopener noreferrer" hidden></a>
@@ -146,11 +150,6 @@
           </div>
         </div>
       </article>
-      <div class="bottom-bar exercise-navigation">
-        <button class="primary wide" id="next" type="button">Следующее упражнение</button>
-        <button class="outline wide previous-exercise" id="previous" type="button" disabled>Предыдущее упражнение</button>
-        <button class="outline" id="leave-core" type="button" hidden>Продолжить тренировку дня</button>
-      </div>
     </section>
   </main>
 </body>

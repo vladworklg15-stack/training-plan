@@ -443,13 +443,9 @@ function renderTimer(now){
   text('dose',complete?'':workTime+' на упражнение');
   text('exercise-title',rest?'Отдых':complete?(isSuperset()?'Суперсет завершён':isTitan()?'Титан-комплекс завершён':'Пресс выполнен'):move.title);
   showExercise(complete?null:phase.id);
-  el('next').hidden=isSuperset()&&!complete;
-  el('previous').hidden=isSuperset();
   el('previous').disabled=!complete&&phase.round===1&&phase.index===0&&(isStandalone()||active.index===0);
-  el('leave-core').hidden=isStandalone()||complete;
   const lastWork=phase?.kind==='work'&&timer?.phase===phases.length-1;
-  text('next',complete?(isStandalone()?'Вернуться к плану':'Продолжить тренировку дня'):
-    lastWork?'Завершить комплекс':'Следующее упражнение');
+  text('next',complete&&isStandalone()?'К плану':lastWork?'Завершить':'Вперёд');
 }
 
 function renderSession(focus=false){
@@ -470,12 +466,8 @@ function renderSession(focus=false){
   el('timer').hidden=true;
   text('exercise-title',done?'Тренировка завершена':titleFor(item));
   showExercise(done?null:item.id);
-  el('next').hidden=false;
-  el('previous').hidden=false;
   el('previous').disabled=!done&&active.index===0;
-  el('leave-core').hidden=true;
-  text('next',done?'Вернуться к плану':active.index===entries.length-1?'Завершить тренировку':
-    'Следующее упражнение');
+  text('next',done?'К плану':active.index===entries.length-1?'Завершить':'Вперёд');
   if(focus){
     el('exercise-title').focus({preventScroll:true});
     resetScroll();
@@ -551,7 +543,7 @@ function changeDailyExercise(delta){
 
 function moveTimedExercise(delta){
   const now=Date.now();
-  const {phases}=activeTimerProfile();
+  const {phases,starts}=activeTimerProfile();
   const timer=updateTimer(active.timer,now,phases);
   const current=timer?.phase??0;
   let phase=delta>0&&phases[current]?.kind==='rest'?current:current+delta;
@@ -564,7 +556,7 @@ function moveTimedExercise(delta){
   if(phase>=phases.length){
     active.timer={mode:'complete',phase:phases.length,until:null,remaining:0};
     releaseScreen();
-    if(running)timerAudio.currentTime=isTitan()?titanSeconds:coreSeconds;
+    if(running)timerAudio.currentTime=starts.at(-1)+phases.at(-1).seconds;
   }else{
     const duration=phases[phase].seconds*1000;
     active.timer=running
@@ -578,22 +570,17 @@ function moveTimedExercise(delta){
 }
 
 el('next').addEventListener('click',()=>{
-  if(isSuperset()){
-    if(active.timer?.mode==='complete')overviewScreen();
-    return;
-  }
   if(active.finished){overviewScreen();return;}
-  if(isCore()||isTitan()){
+  if(isCore()||isStandalone()){
     if(active.timer?.mode!=='complete'){moveTimedExercise(1);return;}
     if(isStandalone()){overviewScreen();return;}
   }
   changeDailyExercise(1);
 });
 el('previous').addEventListener('click',()=>{
-  if(isCore()||isTitan())moveTimedExercise(-1);
+  if(isCore()||isStandalone())moveTimedExercise(-1);
   else if(active.finished||active.index>0)changeDailyExercise(-1);
 });
-el('leave-core').addEventListener('click',()=>changeDailyExercise(1));
 el('timer-toggle').addEventListener('click',()=>{
   const now=Date.now();
   const {phases}=activeTimerProfile();

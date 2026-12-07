@@ -3,10 +3,10 @@ import {exerciseIllustrations} from './illustrations.js?v=26';
 import {supersetMoves} from './superset.js?v=27';
 import {titanMoves,titanTrack} from './titan.js?v=28';
 
-const name='training-week-v28';
+const name='training-week-v29';
 const scope=self.registration.scope;
 const absolute=path=>new URL(path,scope).href;
-const shell=['./index.html','./app.js?v=28','./titan.js?v=28','./videos.js?v=24','./illustrations.js?v=26','./kettlebells.js?v=26','./exercises.js?v=27','./schedule.js?v=27','./workout.js?v=27','./superset.js?v=27','./style.css?v=26','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const shell=['./index.html','./app.js?v=29','./titan.js?v=28','./videos.js?v=24','./illustrations.js?v=26','./kettlebells.js?v=26','./exercises.js?v=27','./schedule.js?v=27','./workout.js?v=27','./superset.js?v=27','./style.css?v=29','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const assets=new Set(shell.map(absolute));
 const media=new Set([absolute(coreTrack),absolute(titanTrack)]);
 const illustrations=new Set([
