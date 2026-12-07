@@ -61,6 +61,10 @@ h2 { line-height: 1.15; letter-spacing: -.028em; font-size: 1.1rem; }
   margin-bottom: 12px;
   border-radius: 13px;
 }
+.workout-poster {
+  width: min(100%, 21rem);
+  margin-inline: auto;
+}
 .calendar { border: 1px solid var(--line); border-radius: 13px; padding: 0 13px; background: var(--white); margin: 8px 0; }
 .calendar summary { min-height: 44px; padding: 10px 0; font-weight: 650; cursor: pointer; }
 .calendar[open] { padding-bottom: 13px; }

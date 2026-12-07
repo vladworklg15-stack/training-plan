@@ -4,17 +4,18 @@ import {supersetMoves} from './superset.js?v=27';
 import {titanMoves,titanTrack} from './titan.js?v=32';
 import {rockMoves,rockTrack} from './rock.js?v=32';
 
-const name='training-week-v32';
+const name='training-week-v33';
 const scope=self.registration.scope;
 const absolute=path=>new URL(path,scope).href;
-const shell=['./index.html','./app.js?v=32','./titan.js?v=32','./rock.js?v=32','./videos.js?v=24','./illustrations.js?v=26','./kettlebells.js?v=26','./exercises.js?v=27','./schedule.js?v=27','./workout.js?v=27','./superset.js?v=27','./style.css?v=31','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const shell=['./index.html','./app.js?v=32','./titan.js?v=32','./rock.js?v=32','./videos.js?v=24','./illustrations.js?v=26','./kettlebells.js?v=26','./exercises.js?v=27','./schedule.js?v=27','./workout.js?v=27','./superset.js?v=27','./style.css?v=33','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const assets=new Set(shell.map(absolute));
 const media=new Set([absolute(coreTrack),absolute(titanTrack),absolute(rockTrack)]);
 const illustrations=new Set([
   ...Object.values(exerciseIllustrations),
   ...supersetMoves.map(move=>move.drawing),
   ...[...titanMoves,...rockMoves].map(move=>move.drawing||exerciseIllustrations[move.id]),
-  {file:'./kettlebell-perspective.webp'}
+  {file:'./kettlebell-perspective.webp'},
+  {file:'./arnold-poster.jpg'}
 ].map(drawing=>absolute(drawing.file)));
 
 self.addEventListener('install',event=>{
