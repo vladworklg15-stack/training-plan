@@ -1,6 +1,6 @@
 import {exercises} from './exercises.js?v=27';
 import {supersetExercises} from './superset.js?v=27';
-import {circuitIntervals,titanMoves,titanRest,titanRounds,titanWork} from './titan.js?v=37';
+import {circuitIntervals,titanMoves,titanRest,titanRounds,titanWork} from './titan.js?v=40';
 
 const row = {
   id:'rockRow',title:'Тяга гири в наклоне двумя руками',gear:'Гиря подходящего веса',
@@ -23,4 +23,4 @@ export const rockWork = titanWork;
 export const rockRest = titanRest;
 export const rockIntervals = circuitIntervals(rockMoves,rockRounds,rockWork,rockRest);
 export const rockSeconds = rockIntervals.reduce((sum,phase)=>sum+phase.seconds,0);
-export const rockTrack = './rock-timer-shot.m4a';
+export const rockTrack = './rock-timer-stadium.m4a';

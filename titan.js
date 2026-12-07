@@ -42,4 +42,4 @@ export function circuitIntervals(moves,rounds,work,rest){
 }
 export const titanIntervals = circuitIntervals(titanMoves,titanRounds,titanWork,titanRest);
 export const titanSeconds = titanIntervals.reduce((sum,phase)=>sum+phase.seconds,0);
-export const titanTrack = './titan-timer-shot.m4a';
+export const titanTrack = './titan-timer-stadium.m4a';
