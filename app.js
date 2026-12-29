@@ -1,5 +1,5 @@
 import {configure,loadPlan} from './settings.js?v=45';
-import {setupOffline} from './library.js?v=46';
+import {setupOffline} from './library.js?v=47';
 let preferences=loadPlan();
 import {exercises,muscles} from './exercises.js?v=27';
 import {exerciseReferences} from './videos.js?v=24';

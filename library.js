@@ -5,10 +5,10 @@ import {titanMoves,titanTrack} from './titan.js?v=40';
 import {rockMoves,rockTrack} from './rock.js?v=40';
 
 import {kettlebellMedia,kettlebellVideos} from './kettlebells.js?v=26';
-export const name='training-week-v46';
+export const name='training-week-v47';
 export const library='training-library-v1';
 const absolute=path=>new URL(path,import.meta.url).href;
-const shell=['./settings.js?v=45','./library.js?v=46','./index.html','./app.js?v=46','./titan.js?v=40','./rock.js?v=40','./videos.js?v=24','./illustrations.js?v=26','./kettlebells.js?v=26','./exercises.js?v=27','./schedule.js?v=44','./workout.js?v=44','./superset.js?v=27','./style.css?v=45'];
+const shell=['./settings.js?v=45','./library.js?v=47','./index.html','./app.js?v=47','./titan.js?v=40','./rock.js?v=40','./videos.js?v=24','./illustrations.js?v=26','./kettlebells.js?v=26','./exercises.js?v=27','./schedule.js?v=44','./workout.js?v=44','./superset.js?v=27','./style.css?v=45'];
 export const assets=new Set(shell.map(absolute));
 const clips=kettlebellVideos.map(clip=>absolute(kettlebellMedia(clip.id,'mp4')));
 export const media=new Set([absolute(coreTrack),absolute(titanTrack),absolute(rockTrack),absolute(supersetTrack),...clips]);
@@ -79,7 +79,7 @@ export async function setupOffline(){
   }
   function showButton(){
     button.disabled=busy&&wanted;
-    button.textContent=button.disabled?'Идёт загрузка…':wanted?'Продолжить загрузку':'Скачать для офлайна';
+    button.textContent=button.disabled?'Идёт загрузка…':wanted?'Продолжить загрузку':'Скачать 18 видео для офлайна';
   }
   async function prepare(){
     if(busy)return;
@@ -149,5 +149,8 @@ export async function setupOffline(){
   navigator.serviceWorker?.addEventListener('controllerchange',prepare);
   window.addEventListener('online',prepare);
   window.addEventListener('pageshow',event=>{if(event.persisted)prepare();});
+  if(navigator.serviceWorker?.controller){
+    navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).catch(()=>{});
+  }
   await prepare();
 }
