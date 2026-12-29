@@ -22,6 +22,12 @@ const message=document.querySelector('p');
 async function update(){
   retry.hidden=true;
   message.textContent='Загружаю обновление плана…';
+  if(!navigator.serviceWorker?.register||!window.caches){
+    message.textContent=window.isSecureContext?'Браузер ограничил офлайн-запуск. Если в Safari видно «Блокировка включена» и ты доверяешь сайту, открой меню слева от адреса → «Настройки сайта» и отключи режим блокировки только для этого сайта. Затем обнови страницу.':'Для офлайн-запуска открой сайт по HTTPS в Safari.';
+    retry.textContent='Проверить снова';
+    retry.hidden=false;
+    return;
+  }
   let timeout;
   try{
     const registration=await navigator.serviceWorker.register('./sw.js',{type:'module',updateViaCache:'none'});
@@ -37,15 +43,15 @@ async function update(){
       worker.addEventListener('statechange',check);
       check();
     });
-    const plan=await caches.match(new URL('./index.html',location.href).href,{cacheName:'training-week-v47'});
-    if(!plan||!(await plan.text()).includes('app.js?v=47'))throw Error('version');
-    location.replace('./?updated=47#offline');
+    const plan=await caches.match(new URL('./index.html',location.href).href,{cacheName:'training-week-v48'});
+    if(!plan||!(await plan.text()).includes('app.js?v=48'))throw Error('version');
+    location.replace('./?updated=48#offline');
   }catch(error){
     message.textContent='Обновление пока недоступно. Проверь соединение и повтори попытку. Код: '+error.message;
     retry.hidden=false;
   }finally{clearTimeout(timeout);}
 }
-retry.onclick=update;
+retry.onclick=()=>location.reload();
 update();
 </script>
 </body>

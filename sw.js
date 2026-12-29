@@ -1,11 +1,11 @@
-import {assets,name,library,media,illustrations} from './library.js?v=47';
+import {assets,name,library,media,illustrations} from './library.js?v=48';
 const scope=self.registration.scope;
 const absolute=path=>new URL(path,scope).href;
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(name).then(async cache=>{
     await cache.addAll([...assets].map(url=>new Request(url,{cache:'reload'})));
     const page=await cache.match(absolute('./index.html'));
-    if(!page||(await page.text()).indexOf('app.js?v=47')===-1)throw Error('Stale plan');
+    if(!page||(await page.text()).indexOf('app.js?v=48')===-1)throw Error('Stale plan');
     await self.skipWaiting();
   }));
 });

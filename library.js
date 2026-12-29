@@ -5,10 +5,10 @@ import {titanMoves,titanTrack} from './titan.js?v=40';
 import {rockMoves,rockTrack} from './rock.js?v=40';
 
 import {kettlebellMedia,kettlebellVideos} from './kettlebells.js?v=26';
-export const name='training-week-v47';
+export const name='training-week-v48';
 export const library='training-library-v1';
 const absolute=path=>new URL(path,import.meta.url).href;
-const shell=['./settings.js?v=45','./library.js?v=47','./index.html','./app.js?v=47','./titan.js?v=40','./rock.js?v=40','./videos.js?v=24','./illustrations.js?v=26','./kettlebells.js?v=26','./exercises.js?v=27','./schedule.js?v=44','./workout.js?v=44','./superset.js?v=27','./style.css?v=45'];
+const shell=['./settings.js?v=45','./library.js?v=48','./index.html','./app.js?v=48','./titan.js?v=40','./rock.js?v=40','./videos.js?v=24','./illustrations.js?v=26','./kettlebells.js?v=26','./exercises.js?v=27','./schedule.js?v=44','./workout.js?v=44','./superset.js?v=27','./style.css?v=45'];
 export const assets=new Set(shell.map(absolute));
 const clips=kettlebellVideos.map(clip=>absolute(kettlebellMedia(clip.id,'mp4')));
 export const media=new Set([absolute(coreTrack),absolute(titanTrack),absolute(rockTrack),absolute(supersetTrack),...clips]);
@@ -41,6 +41,13 @@ export async function setupOffline(){
   const button=document.getElementById('download');
   const status=document.getElementById('download-state');
   const progress=document.getElementById('download-progress');
+  if(!navigator.serviceWorker?.register||!window.caches){
+    status.textContent=window.isSecureContext?'Браузер ограничил офлайн-запуск. Если в Safari видно «Блокировка включена» и ты доверяешь сайту, открой меню слева от адреса → «Настройки сайта» и отключи режим блокировки только для этого сайта. Затем обнови страницу.':'Для офлайн-запуска открой сайт по HTTPS в Safari.';
+    button.disabled=false;
+    button.textContent='Проверить снова';
+    button.onclick=()=>location.reload();
+    return;
+  }
   const flag='training-save-videos';
   let wanted=false;
   try{wanted=localStorage.getItem(flag)==='yes';}catch{}
