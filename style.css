@@ -117,3 +117,17 @@ video { max-height: 440px; background: #f5f5f0; }
   .exercise-head h1 { font-size: clamp(1.3rem, 5.7vw, 1.8rem); line-height: 1.12; }
   #exercise-illustration { height: auto; max-height: min(320px, 32svh, max(110px, calc(100svh - 510px))); }
 }
+
+#preferences,#offline {background:#fffefa;border:1px solid #d3d9ce;border-radius:16px;padding:12px;margin:10px 0}
+#preferences summary {font-weight:700;cursor:pointer;line-height:44px}
+#preferences fieldset {min-width:0;border:0;border-top:1px solid #dde2d8;margin:12px 0;padding:8px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(133px,1fr));gap:8px}
+#preferences legend {font-weight:650;padding:0 5px 0 0}
+#preferences label {font-size:14px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+#preferences span {display:grid;grid-template-columns:1fr 1.55fr 1fr}
+#preferences span button,#preferences input {padding:0;min-width:0;width:100%;height:44px;background:#f2f5eb;border:1px solid #dce2d3;color:#17241d;font-size:18px}
+#preferences input {font-size:16px;text-align:center;background:white;border-radius:0}
+#preferences span button:first-child {border-radius:12px 0 0 12px}
+#preferences span button:last-child {border-radius:0 12px 12px 0}
+#preferences form>button,#offline button,#offline progress {width:100%;margin-top:8px}
+#preferences button[type=submit],#offline button {background:#dff68c;color:#17241d}
+#offline {scroll-margin-top:80px}

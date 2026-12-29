@@ -9,8 +9,8 @@
   <title>План тренировок</title>
   <link rel="manifest" href="./manifest.webmanifest?v=39">
   <link rel="apple-touch-icon" sizes="180x180" href="./training-icon-180.png">
-  <link rel="stylesheet" href="./style.css?v=33">
-  <script type="module" src="./app.js?v=44"></script>
+  <link rel="stylesheet" href="./style.css?v=45">
+  <script type="module" src="./app.js?v=45"></script>
 </head>
 <body>
   <header class="mast"><div class="frame brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>План тренировок</div></header>
@@ -23,6 +23,11 @@
         <p id="day-muscles"></p>
         <p id="day-time"></p>
       </header>
+      <details id="preferences">
+        <summary>Настроить план</summary>
+        <p>Подходы и повторы сохраняются для выбранного дня недели на этом устройстве. Можно ввести число или диапазон, например 10–12.</p>
+        <form></form>
+      </details>
       <div id="day-plan" aria-label="План упражнений"></div>
       <div class="bottom-bar" id="begin-bar">
         <button class="primary wide" id="begin" type="button">Начать</button>
@@ -66,6 +71,12 @@
         </div>
         <button id="core-open" class="primary" type="button" aria-label="Открыть комплекс на пресс">Открыть</button>
       </section>
+      <section id="offline">
+        <h2>Тренировки без интернета</h2>
+        <p id="download-state" role="status">Проверяю сохранённые файлы…</p>
+        <progress id="download-progress" hidden></progress>
+        <button id="download" type="button" disabled>Скачать для офлайна</button>
+      </section>
       <details class="calendar" hidden>
         <summary>Музыка для пресса</summary>
         <label class="time-choice" for="core-music-file">Готовая дорожка таймера</label>
@@ -85,7 +96,7 @@
     <section id="kettlebell-library" aria-labelledby="kettlebell-title" hidden>
       <header class="session-head">
         <button id="kettlebell-back" class="outline" type="button">К плану</button>
-        <p class="muted">16 видео</p>
+        <p class="muted">18 видео</p>
       </header>
       <article class="exercise-card kettlebell-player">
         <header class="exercise-head">
@@ -94,7 +105,7 @@
           <p id="kettlebell-moves"></p>
           <p id="kettlebell-format" class="muted" hidden></p>
         </header>
-        <video id="kettlebell-video" controls playsinline preload="none"></video>
+        <video crossorigin="anonymous" id="kettlebell-video" controls playsinline preload="none"></video>
         <div id="kettlebell-chapters" class="kettlebell-chapters" aria-label="Упражнения в видео" hidden></div>
         <p id="kettlebell-error" class="kettlebell-error" role="status" hidden>Видео не загрузилось. Проверь интернет и попробуй ещё раз.</p>
       </article>
@@ -125,7 +136,7 @@
           </div>
           <button class="timer-button" id="timer-toggle" type="button">Запустить таймер</button>
           <p id="timer-audio-status" role="status" hidden></p>
-          <audio id="timer-audio" preload="metadata" hidden></audio>
+          <audio crossorigin="anonymous" id="timer-audio" preload="metadata" hidden></audio>
         </section>
         <figure id="exercise-figure" hidden>
           <img id="exercise-illustration" alt="">

@@ -1,12 +1,15 @@
+import {configure,loadPlan} from './settings.js?v=45';
+import {setupOffline} from './library.js?v=45';
+let preferences=loadPlan();
 import {exercises,muscles} from './exercises.js?v=27';
 import {exerciseReferences} from './videos.js?v=24';
 import {exerciseIllustrations} from './illustrations.js?v=26';
 import {kettlebellAlternatives,kettlebellMedia,kettlebellVideos} from './kettlebells.js?v=26';
 import {calendarTimes,makeCalendar,schedule,startOptions} from './schedule.js?v=44';
 import {beginTimer,coreMoves,coreRounds,coreSeconds,coreTrack,formatClock,intervals,pauseTimer,plans,restSeconds,resumeTimer,sessionDate,updateTimer,weekAt} from './workout.js?v=44';
-import {supersetExercises,supersetIntervals,supersetMoves,supersetRest,supersetRoundRest,supersetRounds,supersetSeconds,supersetTrack,supersetWork} from './superset.js?v=27';
-import {titanExercises,titanIntervals,titanMoves,titanRest,titanRounds,titanSeconds,titanTitle,titanTrack,titanWork} from './titan.js?v=40';
-import {rockExercises,rockIntervals,rockMoves,rockRest,rockRounds,rockSeconds,rockTitle,rockTrack,rockWork} from './rock.js?v=40';
+import {supersetExercises,supersetIntervals,supersetMoves,supersetRest,supersetRoundRest,supersetRounds,supersetTrack,supersetWork} from './superset.js?v=27';
+import {titanExercises,titanIntervals,titanMoves,titanRest,titanRounds,titanTitle,titanTrack,titanWork} from './titan.js?v=40';
+import {rockExercises,rockIntervals,rockMoves,rockRest,rockRounds,rockTitle,rockTrack,rockWork} from './rock.js?v=40';
 
 const el=id=>document.getElementById(id);
 const overview=el('overview'), session=el('session');
@@ -41,23 +44,54 @@ let currentExercise=null;
 const timerAudio=el('timer-audio');
 let personalTrackUrl=null;
 let audioRequest=0;
-function timerProfile(phases,rounds){
+const defaults={core:['Пресс',coreRounds],superset:['Суперсет с гирей',supersetRounds],titan:[titanTitle,titanRounds],rock:[rockTitle,rockRounds]};
+function timerProfile(source,id){
+  const count=defaults[id][1];
+  const rounds=preferences.rounds?.[id]??count;
+  let trackSeconds=0;
+  const offsets=new Map();
+  for(const phase of source){
+    offsets.set(phase,trackSeconds);
+    trackSeconds+=phase.seconds;
+  }
+  // Keep the recorded final round and its ending. Loop earlier work for extra rounds.
+  const phases=[],starts=[];
   let seconds=0;
-  const starts=phases.map(phase=>{
-    const start=seconds;
-    seconds+=phase.seconds;
-    return start;
-  });
-  return {phases,rounds,starts};
+  for(let round=1;round<=rounds;round++){
+    const original=round===rounds?count:Math.min(round,count-1);
+    const block=source.filter(phase=>phase.round===original);
+    if(round===1&&block[0].kind==='rest')block.shift();
+    if(round>1&&block[0].kind==='work')block.unshift(source.find(phase=>phase.round===2));
+    for(const phase of block){
+      starts.push(offsets.get(phase));
+      phases.push({...phase,round});
+      seconds+=phase.seconds;
+    }
+  }
+  return {phases,rounds,starts,seconds,trackSeconds};
 }
-const coreTimer=timerProfile(intervals,coreRounds);
-const kettlebellTimer=timerProfile(supersetIntervals,supersetRounds);
+let coreTimer,kettlebellTimer,coreSummary;
 const circuits={
-  titan:{timer:timerProfile(titanIntervals,titanRounds),moves:titanMoves,exercises:titanExercises,
-    title:titanTitle,track:titanTrack,work:titanWork,rest:titanRest,seconds:titanSeconds,completion:'Titan Complex завершён'},
-  rock:{timer:timerProfile(rockIntervals,rockRounds),moves:rockMoves,exercises:rockExercises,
-    title:rockTitle,track:rockTrack,work:rockWork,rest:rockRest,seconds:rockSeconds,completion:'Rock Complex завершён'}
+  titan:{moves:titanMoves,exercises:titanExercises,
+    title:titanTitle,track:titanTrack,work:titanWork,rest:titanRest,completion:'Titan Complex завершён'},
+  rock:{moves:rockMoves,exercises:rockExercises,
+    title:rockTitle,track:rockTrack,work:rockWork,rest:rockRest,completion:'Rock Complex завершён'}
 };
+function roundLabel(n){return n+(n===1?' круг':n>=2&&n<=4?' круга':' кругов');}
+function refreshProfiles(){
+  coreTimer=timerProfile(intervals,'core');
+  kettlebellTimer=timerProfile(supersetIntervals,'superset');
+  circuits.titan.timer=timerProfile(titanIntervals,'titan');
+  circuits.rock.timer=timerProfile(rockIntervals,'rock');
+  coreSummary=roundLabel(coreTimer.rounds)+' · '+formatClock(coreTimer.seconds*1000);
+  text('core-summary',coreSummary+' · планка 2:00 в каждом круге · отдых '+restSeconds+' сек.');
+  text('superset-summary',supersetMoves.length+' упражнений · '+roundLabel(kettlebellTimer.rounds)+' · '+formatClock(kettlebellTimer.seconds*1000)+
+    ' · '+supersetWork+' сек. работа / '+supersetRest+' сек. отдых'+(kettlebellTimer.rounds>1?' · '+supersetRoundRest/60+' мин. между кругами':''));
+  for(const [key,circuit] of Object.entries(circuits)){
+    text(key+'-summary',circuit.moves.length+' упражнений · '+roundLabel(circuit.timer.rounds)+' · '+formatClock(circuit.timer.seconds*1000)+
+      ' · '+circuit.work+' сек. на упражнение'+(circuit.timer.rounds>1?' · '+circuit.rest+' сек. отдыха между кругами':''));
+  }
+}
 const activeCircuit=()=>circuits[active?.key];
 const isSuperset=()=>active?.key==='superset';
 const isStandalone=()=>isSuperset()||Boolean(activeCircuit())||active?.key==='standalone-core';
@@ -71,7 +105,7 @@ let kettlebellOpener=null;
 let lastKettlebell=kettlebellVideos[0];
 
 function resetScroll(){window.scrollTo(0,0);}
-const coreSummary=coreRounds+' круга · '+formatClock(coreSeconds*1000);
+
 function titleFor(item){return item.id==='core'?'Комплекс на пресс':item.title||exerciseFor(item.id).title;}
 function gearFor(item){return item.id==='core'?'Коврик':item.gear||exerciseFor(item.id).gear;}
 function doseFor(item){
@@ -82,7 +116,7 @@ function doseFor(item){
 function text(id,value) {
   if(el(id).textContent!==value)el(id).textContent=value;
 }
-function workoutFor(day){return plans[day.key];}
+function workoutFor(day){return plans[day.key].map(item=>({...item,...preferences[day.key]?.[item.id]}));}
 function belongsToDay(progress,day){
   return progress?.date===sessionDate(day.date)&&progress.key===day.key;
 }
@@ -137,6 +171,12 @@ function renderOverview(){
   text('day-muscles',summary?.muscles||'');
   text('day-time',summary?.allDay?'В удобное время':summary?`Ориентир начала ${el('calendar-start').value}`:'');
   const entries=workoutFor(selected);
+  configure(el('preferences'),selected,entries,titleFor,defaults,next=>{
+    if(coreTimer.rounds!==(next.rounds?.core??coreRounds)&&pageProgress?.timer)pageProgress=null;
+    preferences=next;
+    refreshProfiles();
+    renderOverview();
+  });
   el('day-plan').replaceChildren(...entries.map(item=>{
     const row=make('article','plan-row');
     const heading=make('div');
@@ -428,7 +468,7 @@ function renderTimer(now){
   const remaining=!timer?phase.seconds*1000:timer.mode==='running'?timer.until-now:timer.remaining;
   el('timer').dataset.mode=rest?'rest':'work';
   let status=phase?'Круг '+phase.round+' из '+rounds+' · ':'';
-  if(complete)status=circuit?'Все '+rounds+' кругов выполнены':'Оба круга выполнены';
+  if(complete)status=rounds===1?'Круг выполнен':'Выполнено кругов · '+rounds;
   else if(!timer)status+= 'Готов к старту';
   else if(phase.betweenRounds)status='Отдых между кругами'+(timer.mode==='paused'?' · пауза':'');
   else status+= (rest?'Отдых':'Работа')+(timer.mode==='paused'?' · пауза':'');
@@ -464,7 +504,7 @@ function renderSession(focus=false){
     if(focus){el('exercise-title').focus({preventScroll:true});resetScroll();}
     return;
   }
-  const entries=plans[active.key];
+  const entries=workoutFor(active);
   const item=entries[active.index];
   const done=active.finished;
   text('position',done?'Выполнено упражнений · '+entries.length:'Упражнение '+(active.index+1)+' из '+entries.length);
@@ -486,6 +526,12 @@ function tick(){
   const now=Date.now();
   const changed=updateTimer(active.timer,now,activeTimerProfile().phases);
   if(changed!==active.timer){
+    const profile=activeTimerProfile();
+    const previous=active.timer.phase;
+    const next=changed.mode==='complete'?profile.trackSeconds:profile.starts[changed.phase];
+    if(next!==profile.starts[previous]+profile.phases[previous].seconds&&!timerAudio.paused){
+      timerAudio.currentTime=changed.mode==='complete'?next:timerAudioPosition(changed,now);
+    }
     active.timer=changed;
     if(changed.mode==='complete')releaseScreen();
     persist();
@@ -518,8 +564,8 @@ function overviewScreen(){
 
 el('begin').addEventListener('click',()=>{
   active=recover(selected)||{key:selected.key,date:sessionDate(selected.date),index:0,timer:null};
-  if(active.timer?.mode==='running')active.timer=updateTimer(active.timer,Date.now());
-  if(active.timer?.mode==='running')active.timer=pauseTimer(active.timer,Date.now());
+  if(active.timer?.mode==='running')active.timer=updateTimer(active.timer,Date.now(),activeTimerProfile().phases);
+  if(active.timer?.mode==='running')active.timer=pauseTimer(active.timer,Date.now(),activeTimerProfile().phases);
   persist();
   overview.hidden=true;
   session.hidden=false;
@@ -563,7 +609,7 @@ function moveTimedExercise(delta){
   if(phase>=phases.length){
     active.timer={mode:'complete',phase:phases.length,until:null,remaining:0};
     releaseScreen();
-    if(running)timerAudio.currentTime=starts.at(-1)+phases.at(-1).seconds;
+    if(running)timerAudio.currentTime=activeTimerProfile().trackSeconds;
   }else{
     const duration=phases[phase].seconds*1000;
     active.timer=running
@@ -625,9 +671,7 @@ function seekTimer(delta){
 el('timer-back-five').addEventListener('click',()=>seekTimer(-5000));
 el('timer-forward-five').addEventListener('click',()=>seekTimer(5000));
 
-text('superset-summary',supersetMoves.length+' упражнений · '+supersetRounds+' круга · '+formatClock(supersetSeconds*1000)+
-  ' · '+supersetWork+' сек. работа / '+supersetRest+' сек. отдых · '+supersetRoundRest/60+' мин. между кругами');
-text('core-summary',coreSummary+' · планка 2:00 в каждом круге · отдых '+restSeconds+' сек.');
+refreshProfiles();
 function openStandalone(key){
   active={key,timer:null};
   overview.hidden=true;
@@ -637,8 +681,6 @@ function openStandalone(key){
 el('superset-open').addEventListener('click',()=>openStandalone('superset'));
 el('core-open').addEventListener('click',()=>openStandalone('standalone-core'));
 for(const [key,circuit] of Object.entries(circuits)){
-  text(key+'-summary',circuit.moves.length+' упражнений · '+circuit.timer.rounds+' кругов · '+formatClock(circuit.seconds*1000)+
-    ' · '+circuit.work+' сек. на упражнение · '+circuit.rest+' сек. отдыха между кругами');
   el(key+'-open').addEventListener('click',()=>openStandalone(key));
 }
 
@@ -691,4 +733,4 @@ illustration.addEventListener('error',()=>{
     el('video-status').hidden=false;
   }
 });
-if(location.protocol!=='file:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{type:'module'}).catch(()=>{});
+setupOffline();
