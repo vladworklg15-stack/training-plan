@@ -1,9 +1,9 @@
-import {assets,name,library,media,illustrations} from './library.js?v=45';
+import {assets,name,library,media,illustrations} from './library.js?v=46';
 const scope=self.registration.scope;
 const absolute=path=>new URL(path,scope).href;
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(name).then(async cache=>{
-    await cache.addAll([...assets]);
+    await cache.addAll([...assets].map(url=>new Request(url,{cache:'reload'})));
     await self.skipWaiting();
   }));
 });
